@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -68,6 +67,19 @@ main{flex:1;min-width:0;padding:24px}
 .player-modal{max-width:900px;width:100%}
 .player-modal video{width:100%;max-height:65vh;background:#000;border-radius:10px;margin-top:15px}
 .player-title{margin-top:12px}
+.engagement{margin-top:18px;border-top:1px solid #333;padding-top:16px}
+.engagement-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.like-button{background:#292929;color:white;padding:10px 16px;border-radius:22px;font-weight:bold}
+.like-button.liked{background:#f37321}
+.like-count{color:#bbb;font-size:13px}
+.comments-title{font-size:18px;margin:18px 0 12px}
+.comment-form{display:flex;gap:8px;margin-bottom:16px}
+.comment-form input{flex:1;min-width:0;background:#090909;border:1px solid #444;border-radius:20px;padding:12px 15px;color:white}
+.comment-form button{background:#f37321;color:white;border-radius:20px;padding:0 16px;font-weight:bold}
+.comment-item{padding:12px 0;border-bottom:1px solid #303030}
+.comment-author{font-size:12px;color:#f5a36d;margin-bottom:5px}
+.comment-text{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-empty{color:#999;font-size:13px;padding:12px 0}
 footer{color:#777;font-size:12px;padding:30px 0}
 @media(max-width:1000px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){
@@ -220,6 +232,18 @@ main{padding:15px 10px}.video-grid{grid-template-columns:1fr}
     <h2 class="player-title" id="playerTitle">Video</h2>
     <video id="videoPlayer" controls playsinline></video>
     <p class="upload-hint" id="playerMessage"></p>
+    <section class="engagement" id="engagementSection">
+      <div class="engagement-row">
+        <button class="like-button" id="likeButton" onclick="toggleVideoLike()">♡ Like</button>
+        <span class="like-count" id="likeCount">Loading likes...</span>
+      </div>
+      <h3 class="comments-title">Comments</h3>
+      <form class="comment-form" id="commentForm">
+        <input id="commentInput" maxlength="2000" placeholder="Add a comment..." required>
+        <button type="submit">Post</button>
+      </form>
+      <div id="commentsList"><p class="comment-empty">Loading comments...</p></div>
+    </section>
   </div>
 </div>
 
@@ -233,6 +257,8 @@ let currentUser=null;
 let myChannel=null;
 let currentVideos=[];
 let selectedVideoDuration=0;
+let activePlayerVideoId=null;
+let activeVideoLiked=false;
 
 function openAuth(mode="signin"){
   authMode=mode;
@@ -320,8 +346,7 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
   if(currentUser){
     setTimeout(loadMyChannel,0);
   }else{
-    myChannel=null;
-  }
+    myChannel=null;  }
 });
 
 async function loadSession(){
@@ -670,9 +695,7 @@ document.getElementById("uploadForm").addEventListener("submit",async function(e
 
   button.disabled=true;
   button.textContent="Uploading...";
-  setUploadMessage("Uploading your video. Please keep this page open.");
-
-  let uploadedVideoPath=null;
+  setUploadMessage("Uploading your video. Please keep this page open.");  let uploadedVideoPath=null;
   let uploadedThumbnailPath=null;
 
   try{
@@ -786,13 +809,161 @@ async function playVideo(videoId){
   document.getElementById("videoPlayer").src=data.signedUrl;
   document.getElementById("playerMessage").textContent="This private playback link expires after one hour.";
   document.getElementById("playerModal").classList.add("show");
+  await loadVideoEngagement(selected.id);
   document.getElementById("videoPlayer").play().catch(()=>{});
 }
+async function loadVideoEngagement(videoId){
+  activePlayerVideoId=videoId;
+  activeVideoLiked=false;
+  const likeButton=document.getElementById("likeButton");
+  const likeCount=document.getElementById("likeCount");
+  const commentsList=document.getElementById("commentsList");
+  likeButton.disabled=true;
+  likeButton.classList.remove("liked");
+  likeButton.textContent="♡ Like";
+  likeCount.textContent="Loading likes...";
+  commentsList.innerHTML='<p class="comment-empty">Loading comments...</p>';
+
+  try{
+    const {count,error}=await supabaseClient.from("likes")
+      .select("*",{count:"exact",head:true})
+      .eq("target_id",videoId)
+      .eq("target_type","video")
+      .eq("is_like",true);
+    if(error)throw error;
+    likeCount.textContent=(count||0).toLocaleString()+" likes";
+
+    if(currentUser){
+      const {data:mine,error:mineError}=await supabaseClient.from("likes")
+        .select("user_id")
+        .eq("target_id",videoId)
+        .eq("target_type","video")
+        .eq("user_id",currentUser.id)
+        .eq("is_like",true)
+        .maybeSingle();
+      if(mineError)throw mineError;
+      activeVideoLiked=!!mine;
+    }
+    likeButton.classList.toggle("liked",activeVideoLiked);
+    likeButton.textContent=activeVideoLiked?"♥ Liked":"♡ Like";
+    likeButton.disabled=false;
+  }catch(error){
+    console.error("Could not load likes:",error);
+    likeCount.textContent="Likes unavailable";
+    likeButton.disabled=false;
+  }
+
+  await loadVideoComments(videoId);
+}
+
+async function toggleVideoLike(){
+  if(!activePlayerVideoId)return;
+  if(!currentUser){
+    openAuth("signin");
+    return;
+  }
+  const button=document.getElementById("likeButton");
+  const countLabel=document.getElementById("likeCount");
+  button.disabled=true;
+  try{
+    if(activeVideoLiked){
+      const {error}=await supabaseClient.from("likes").delete()
+        .eq("target_id",activePlayerVideoId)
+        .eq("target_type","video")
+        .eq("user_id",currentUser.id)
+        .eq("is_like",true);
+      if(error)throw error;
+      activeVideoLiked=false;
+    }else{
+      const {error}=await supabaseClient.from("likes").insert({
+        user_id:currentUser.id,
+        target_id:activePlayerVideoId,
+        target_type:"video",
+        is_like:true
+      });
+      if(error)throw error;
+      activeVideoLiked=true;
+    }
+    button.classList.toggle("liked",activeVideoLiked);
+    button.textContent=activeVideoLiked?"♥ Liked":"♡ Like";
+    const {count,error}=await supabaseClient.from("likes")
+      .select("*",{count:"exact",head:true})
+      .eq("target_id",activePlayerVideoId)
+      .eq("target_type","video")
+      .eq("is_like",true);
+    if(error)throw error;
+    countLabel.textContent=(count||0).toLocaleString()+" likes";
+  }catch(error){
+    console.error("Like action failed:",error);
+    alert("Could not update your like: "+(error.message||"Please try again."));
+  }finally{
+    button.disabled=false;
+  }
+}
+
+async function loadVideoComments(videoId){
+  const list=document.getElementById("commentsList");
+  const {data,error}=await supabaseClient.from("comments")
+    .select("*")
+    .eq("target_id",videoId)
+    .eq("target_type","video")
+    .order("created_at",{ascending:false})
+    .limit(100);
+  if(error){
+    console.error("Could not load comments:",error);
+    list.innerHTML='<p class="comment-empty">Comments could not be loaded.</p>';
+    return;
+  }
+  if(!data||!data.length){
+    list.innerHTML='<p class="comment-empty">No comments yet. Start the conversation!</p>';
+    return;
+  }
+  list.innerHTML=data.map(comment=>{
+    const author=currentUser&&comment.user_id===currentUser.id?"You":"HMSTube user";
+    const date=comment.created_at?new Date(comment.created_at).toLocaleDateString():"";
+    return '<article class="comment-item"><div class="comment-author">'+escapeHTML(author)+(date?' · '+escapeHTML(date):'')+'</div><div class="comment-text">'+escapeHTML(comment.text)+'</div></article>';
+  }).join("");
+}
+
+document.getElementById("commentForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  if(!currentUser){
+    openAuth("signin");
+    return;
+  }
+  if(!activePlayerVideoId)return;
+  const input=document.getElementById("commentInput");
+  const text=input.value.trim();
+  if(!text)return;
+  const button=this.querySelector("button");
+  button.disabled=true;
+  button.textContent="Posting...";
+  try{
+    const {error}=await supabaseClient.from("comments").insert({
+      user_id:currentUser.id,
+      target_id:activePlayerVideoId,
+      target_type:"video",
+      parent_comment_id:null,
+      text
+    });
+    if(error)throw error;
+    input.value="";
+    await loadVideoComments(activePlayerVideoId);
+  }catch(error){
+    console.error("Comment submission failed:",error);
+    alert("Could not post your comment: "+(error.message||"Please try again."));
+  }finally{
+    button.disabled=false;
+    button.textContent="Post";
+  }
+});
+
 function closePlayer(){
   const player=document.getElementById("videoPlayer");
   player.pause();
   player.removeAttribute("src");
   player.load();
+  activePlayerVideoId=null;
   document.getElementById("playerModal").classList.remove("show");
 }
 
