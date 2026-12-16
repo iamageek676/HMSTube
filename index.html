@@ -10,7 +10,7 @@
 :root{--orange:#f37321;--bg:#000;--surface:#121212;--surface2:#1e1e1e;--text:#fff;--muted:#aaa}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input,textarea{font:inherit}
+button,input,textarea,select{font:inherit}
 button{cursor:pointer;border:0}
 .navbar{height:64px;background:#080808;display:flex;align-items:center;gap:20px;padding:0 22px;position:sticky;top:0;z-index:5;border-bottom:1px solid #222}
 .logo{font-size:24px;font-weight:bold;white-space:nowrap;cursor:pointer}
@@ -21,6 +21,7 @@ button{cursor:pointer;border:0}
 .nav-actions{display:flex;gap:10px;align-items:center}
 .primary{background:var(--orange);color:white;padding:11px 18px;border-radius:22px;font-weight:bold}
 .secondary{background:#252525;color:white;padding:11px 18px;border-radius:22px}
+button:disabled{opacity:.55;cursor:not-allowed}
 .user-label{color:var(--muted);font-size:13px;max-width:130px;overflow:hidden;text-overflow:ellipsis}
 .layout{display:flex}
 .sidebar{width:220px;padding:18px 12px;height:calc(100vh - 64px);position:sticky;top:64px;overflow:auto;flex-shrink:0}
@@ -34,27 +35,26 @@ main{flex:1;min-width:0;padding:24px}
 .section-title{font-size:22px;margin:20px 0}
 .video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px 18px}
 .video-card{min-width:0;cursor:pointer}
-.thumbnail{height:175px;border-radius:12px;background:linear-gradient(135deg,#292929,#50301f);display:flex;align-items:center;justify-content:center;font-size:40px;position:relative}
+.thumbnail{height:175px;border-radius:12px;background:linear-gradient(135deg,#292929,#50301f);display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;overflow:hidden}
+.thumbnail img{width:100%;height:100%;object-fit:cover}
 .thumbnail small{position:absolute;bottom:9px;right:9px;background:#000c;padding:4px 7px;border-radius:5px;font-size:12px}
 .video-info{display:flex;gap:12px;margin-top:12px}
 .avatar{width:38px;height:38px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:bold}
 .video-info h3{font-size:15px;line-height:1.4;margin-bottom:6px}
 .video-info p{font-size:13px;color:var(--muted);line-height:1.5}
-.shorts-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
-.short{height:220px;border-radius:12px;background:linear-gradient(160deg,#42291d,#171717);display:flex;align-items:center;justify-content:center;font-size:35px}
-.shorts-grid p{font-size:13px;margin-top:8px}
-.empty{color:var(--muted);padding:25px 0}
+.empty{color:var(--muted);padding:25px 0;line-height:1.6}
 .modal-bg{display:none;position:fixed;inset:0;background:#000c;z-index:10;align-items:center;justify-content:center;padding:15px}
 .modal-bg.show{display:flex}
-.modal{background:#171717;border:1px solid #333;border-radius:18px;padding:28px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+.modal{background:#171717;border:1px solid #333;border-radius:18px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
 .modal h2{margin-bottom:8px}
-.modal .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
-.modal input,.modal textarea{width:100%;padding:13px;margin:7px 0;background:#090909;border:1px solid #444;border-radius:9px;color:white;outline:none}
+.modal .sub{color:var(--muted);font-size:14px;margin-bottom:22px;line-height:1.5}
+.modal input,.modal textarea,.modal select{width:100%;padding:13px;margin:7px 0;background:#090909;border:1px solid #444;border-radius:9px;color:white;outline:none}
+.modal input:focus,.modal textarea:focus,.modal select:focus{border-color:var(--orange)}
 .modal textarea{resize:vertical;min-height:90px}
-.modal input:focus,.modal textarea:focus{border-color:var(--orange)}
+.modal label{display:block;color:#ddd;font-size:13px;margin-top:12px}
 .modal button.full{width:100%;margin-top:12px}
 .close{float:right;background:none;color:#aaa;font-size:23px;width:auto!important;margin:0!important}
-.message{font-size:13px;margin-top:14px;line-height:1.5;color:#ddd}
+.message{font-size:13px;margin-top:14px;line-height:1.5;color:#ddd;overflow-wrap:anywhere}
 .switch{color:var(--orange);cursor:pointer;text-align:center;margin-top:17px;font-size:14px}
 .channel-banner{height:180px;border-radius:14px;background:linear-gradient(120deg,#54280f,#f37321,#25140b);margin-bottom:22px}
 .channel-heading{display:flex;align-items:center;gap:18px;margin-bottom:20px}
@@ -63,9 +63,13 @@ main{flex:1;min-width:0;padding:24px}
 .channel-heading p{color:var(--muted);font-size:14px;margin-top:4px}
 .channel-bio{color:#ddd;line-height:1.6;margin:12px 0 25px;white-space:pre-wrap}
 .channel-actions{display:flex;gap:10px;flex-wrap:wrap}
-.notice{background:#20170f;border:1px solid #70401d;padding:14px;border-radius:10px;color:#f5c49e;margin:15px 0;font-size:14px}
+.notice{background:#20170f;border:1px solid #70401d;padding:14px;border-radius:10px;color:#f5c49e;margin:15px 0;font-size:14px;line-height:1.5}
+.upload-hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px}
+.player-modal{max-width:900px;width:100%}
+.player-modal video{width:100%;max-height:65vh;background:#000;border-radius:10px;margin-top:15px}
+.player-title{margin-top:12px}
 footer{color:#777;font-size:12px;padding:30px 0}
-@media(max-width:1000px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shorts-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){
 .navbar{padding:0 12px;gap:10px}.logo{font-size:20px}
 .search{max-width:none}.search input{min-width:0}
@@ -74,7 +78,7 @@ footer{color:#777;font-size:12px;padding:30px 0}
 .side-item{font-size:0;text-align:center;padding:14px 4px}
 .side-item:first-letter{font-size:19px}
 main{padding:15px 10px}.video-grid{grid-template-columns:1fr}
-.thumbnail{height:200px}.shorts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.thumbnail{height:200px}
 .user-label{display:none}.channel-banner{height:110px}
 .channel-avatar{width:65px;height:65px}
 .channel-heading h1{font-size:20px}
@@ -99,7 +103,7 @@ main{padding:15px 10px}.video-grid{grid-template-columns:1fr}
 <div class="layout">
   <aside class="sidebar">
     <div class="side-item active" onclick="showHome()">⌂ Home</div>
-    <div class="side-item">▣ Shorts</div>
+    <div class="side-item" onclick="showShorts()">▣ Shorts</div>
     <div class="side-item">▤ Subscriptions</div>
     <hr style="border-color:#292929;margin:15px 5px">
     <div class="side-item" onclick="showMyChannel()">◉ Your channel</div>
@@ -117,42 +121,9 @@ main{padding:15px 10px}.video-grid{grid-template-columns:1fr}
       <button class="category" onclick="filterCategory('Entertainment',this)">Entertainment</button>
       <button class="category" onclick="filterCategory('Live',this)">Live</button>
     </div>
-
     <h2 class="section-title">Recommended videos</h2>
     <div class="video-grid" id="videoGrid">
-      <article class="video-card" data-category="Gaming" data-title="Epic Gaming Moments">
-        <div class="thumbnail">🎮<small>12:45</small></div>
-        <div class="video-info"><div class="avatar">G</div><div><h3>Epic Gaming Moments</h3><p>Gaming Channel</p><p>Demo video</p></div></div>
-      </article>
-      <article class="video-card" data-category="Music" data-title="Music to Relax To">
-        <div class="thumbnail">🎵<small>3:28</small></div>
-        <div class="video-info"><div class="avatar">M</div><div><h3>Music to Relax To</h3><p>Music World</p><p>Demo video</p></div></div>
-      </article>
-      <article class="video-card" data-category="Technology" data-title="The Future of Technology">
-        <div class="thumbnail">💻<small>8:16</small></div>
-        <div class="video-info"><div class="avatar">T</div><div><h3>The Future of Technology</h3><p>Tech Central</p><p>Demo video</p></div></div>
-      </article>
-      <article class="video-card" data-category="Entertainment" data-title="Funny Moments">
-        <div class="thumbnail">😂<small>6:42</small></div>
-        <div class="video-info"><div class="avatar">F</div><div><h3>Funny Moments</h3><p>Fun Zone</p><p>Demo video</p></div></div>
-      </article>
-      <article class="video-card" data-category="Gaming" data-title="Top Gaming Tips">
-        <div class="thumbnail">🕹️<small>10:05</small></div>
-        <div class="video-info"><div class="avatar">P</div><div><h3>Top Gaming Tips</h3><p>Pro Gamer</p><p>Demo video</p></div></div>
-      </article>
-      <article class="video-card" data-category="Live" data-title="Live Community Stream">
-        <div class="thumbnail">🔴<small>LIVE</small></div>
-        <div class="video-info"><div class="avatar">L</div><div><h3>Live Community Stream</h3><p>HMSTube Live</p><p>Demo listing</p></div></div>
-      </article>
-    </div>
-
-    <h2 class="section-title">⚡ Shorts</h2>
-    <div class="shorts-grid">
-      <div><div class="short">🎮</div><p>Gaming highlights</p></div>
-      <div><div class="short">🐶</div><p>Funny animals</p></div>
-      <div><div class="short">🎧</div><p>Music moments</p></div>
-      <div><div class="short">🚗</div><p>Car edits</p></div>
-      <div><div class="short">🌎</div><p>Amazing places</p></div>
+      <p class="empty">Loading videos...</p>
     </div>
     <footer>HMSTube · A place for videos, creators, and communities.</footer>
   </main>
@@ -190,6 +161,68 @@ main{padding:15px 10px}.video-grid{grid-template-columns:1fr}
   </div>
 </div>
 
+<!-- Video upload -->
+<div class="modal-bg" id="uploadModal" onclick="if(event.target===this)closeUpload()">
+  <div class="modal">
+    <button class="close" onclick="closeUpload()">×</button>
+    <h2>Upload a video</h2>
+    <p class="sub">Share a video with your HMSTube community.</p>
+    <form id="uploadForm">
+      <label for="videoFile">Video file</label>
+      <input id="videoFile" type="file" accept="video/*" required>
+      <p class="upload-hint" id="videoFileInfo">Choose a video from your device.</p>
+
+      <label for="thumbnailFile">Thumbnail image (optional)</label>
+      <input id="thumbnailFile" type="file" accept="image/*">
+      <p class="upload-hint">A thumbnail helps viewers recognize your video.</p>
+
+      <label for="videoTitle">Video title</label>
+      <input id="videoTitle" maxlength="100" placeholder="Add a title" required>
+
+      <label for="videoDescription">Description</label>
+      <textarea id="videoDescription" maxlength="5000" placeholder="Tell viewers about your video"></textarea>
+
+      <label for="videoCategory">Category</label>
+      <select id="videoCategory">
+        <option value="Gaming">Gaming</option>
+        <option value="Music">Music</option>
+        <option value="Technology">Technology</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Education">Education</option>
+        <option value="Sports">Sports</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="videoTags">Tags (separate with commas)</label>
+      <input id="videoTags" maxlength="500" placeholder="gaming, funny, highlights">
+
+      <label for="videoVisibility">Visibility</label>
+      <select id="videoVisibility">
+        <option value="public">Public</option>
+        <option value="private">Private</option>
+      </select>
+
+      <label style="display:flex;align-items:center;gap:9px">
+        <input id="isShort" type="checkbox" style="width:auto;margin:0">
+        Upload as a Short (maximum 60 seconds)
+      </label>
+
+      <button class="primary full" id="uploadSubmit" type="submit">Upload Video</button>
+    </form>
+    <p class="message" id="uploadMessage" role="status"></p>
+  </div>
+</div>
+
+<!-- Video player -->
+<div class="modal-bg" id="playerModal" onclick="if(event.target===this)closePlayer()">
+  <div class="modal player-modal">
+    <button class="close" onclick="closePlayer()">×</button>
+    <h2 class="player-title" id="playerTitle">Video</h2>
+    <video id="videoPlayer" controls playsinline></video>
+    <p class="upload-hint" id="playerMessage"></p>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = "https://caidamrvokuxnzaqpsxc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Bik0HkmQDUqC26Xevel8hg_i_nmFBIz";
@@ -198,6 +231,8 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authMode="signin";
 let currentUser=null;
 let myChannel=null;
+let currentVideos=[];
+let selectedVideoDuration=0;
 
 function openAuth(mode="signin"){
   authMode=mode;
@@ -233,6 +268,7 @@ function updateUserInterface(user){
   button.textContent=currentUser?"Sign Out":"Sign In";
   button.onclick=currentUser?signOut:()=>openAuth("signin");
 }
+
 document.getElementById("authForm").addEventListener("submit",async function(event){
   event.preventDefault();
   const email=document.getElementById("email").value.trim();
@@ -268,6 +304,7 @@ document.getElementById("authForm").addEventListener("submit",async function(eve
     button.textContent=authMode==="signup"?"Create Account":"Sign In";
   }
 });
+
 async function signOut(){
   const {error}=await supabaseClient.auth.signOut();
   if(error){alert("Could not sign out: "+error.message);return}
@@ -276,6 +313,7 @@ async function signOut(){
   updateUserInterface(null);
   showHome();
 }
+
 supabaseClient.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
   updateUserInterface(currentUser);
@@ -285,6 +323,7 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
     myChannel=null;
   }
 });
+
 async function loadSession(){
   const {data,error}=await supabaseClient.auth.getSession();
   if(!error){
@@ -292,7 +331,9 @@ async function loadSession(){
     updateUserInterface(currentUser);
     if(currentUser)await loadMyChannel();
   }
+  await loadPublicVideos();
 }
+
 async function loadMyChannel(){
   if(!currentUser){myChannel=null;return}
   const {data,error}=await supabaseClient
@@ -306,6 +347,7 @@ async function loadMyChannel(){
   }
   myChannel=data;
 }
+
 function openChannelSetup(){
   if(!currentUser){openAuth("signin");return}
   if(myChannel){
@@ -327,6 +369,7 @@ function openChannelSetup(){
 function closeChannelSetup(){
   document.getElementById("channelModal").classList.remove("show");
 }
+
 document.getElementById("channelForm").addEventListener("submit",async function(event){
   event.preventDefault();
   if(!currentUser){
@@ -354,12 +397,7 @@ document.getElementById("channelForm").addEventListener("submit",async function(
   button.textContent="Saving...";
   message.textContent="";
   try{
-    const values={
-      user_id:currentUser.id,
-      name:name,
-      handle:handle,
-      bio:bio
-    };
+    const values={user_id:currentUser.id,name,handle,bio};
     let result;
     if(myChannel){
       result=await supabaseClient.from("channels")
@@ -395,6 +433,83 @@ document.getElementById("channelForm").addEventListener("submit",async function(
     button.textContent=myChannel?"Save Changes":"Create Channel";
   }
 });
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function formatDuration(seconds){
+  if(!Number.isFinite(seconds)||seconds<0)return "";
+  const mins=Math.floor(seconds/60);
+  const secs=Math.floor(seconds%60).toString().padStart(2,"0");
+  return mins+":"+secs;
+}
+
+async function loadPublicVideos(){
+  const {data,error}=await supabaseClient
+    .from("videos")
+    .select("id,channel_id,title,description,video_url,thumbnail_url,tags,category,is_short,is_live,views,visibility,status,duration_seconds,created_at")
+    .eq("visibility","public")
+    .eq("status","published")
+    .order("created_at",{ascending:false})
+    .limit(60);
+
+  if(error){
+    console.error("Video loading error:",error);
+    const grid=document.getElementById("videoGrid");
+    if(grid)grid.innerHTML='<p class="empty">Could not load videos: '+escapeHTML(error.message)+'</p>';
+    return;
+  }
+  currentVideos=data||[];
+  renderVideoGrid(currentVideos);
+}
+
+function renderVideoGrid(videos){
+  const grid=document.getElementById("videoGrid");
+  if(!grid)return;
+  if(!videos.length){
+    grid.innerHTML='<p class="empty">No published videos yet. Be the first to upload one!</p>';
+    return;
+  }
+  grid.innerHTML=videos.map(video=>{
+    const thumb=video.thumbnail_url
+      ?'<img src="'+escapeHTML(video.thumbnail_url)+'" alt="">'
+      :'▶';
+    const duration=video.is_short?"SHORT":formatDuration(video.duration_seconds);
+    return `
+      <article class="video-card"
+        data-category="${escapeHTML(video.category||"Other")}"
+        data-title="${escapeHTML(video.title)}"
+        onclick="playVideo('${escapeHTML(video.id)}')">
+        <div class="thumbnail">${thumb}<small>${escapeHTML(duration)}</small></div>
+        <div class="video-info">
+          <div class="avatar">H</div>
+          <div>
+            <h3>${escapeHTML(video.title)}</h3>
+            <p>HMSTube creator</p>
+            <p>${Number(video.views||0).toLocaleString()} views</p>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+async function loadChannelVideos(){
+  if(!myChannel)return [];
+  const {data,error}=await supabaseClient
+    .from("videos")
+    .select("*")
+    .eq("channel_id",myChannel.id)
+    .order("created_at",{ascending:false});
+  if(error){
+    console.error("Your videos could not be loaded:",error);
+    return null;
+  }
+  return data||[];
+}
+
 async function showMyChannel(){
   if(!currentUser){openAuth("signin");return}
   await loadMyChannel();
@@ -406,6 +521,8 @@ async function showMyChannel(){
       <button class="primary" onclick="openChannelSetup()">＋ Create your channel</button>`;
     return;
   }
+
+  const videos=await loadChannelVideos();
   const initial=(myChannel.name||"H").charAt(0).toUpperCase();
   main.innerHTML=`
     <div class="channel-banner"></div>
@@ -419,18 +536,267 @@ async function showMyChannel(){
     </div>
     <div class="channel-bio">${escapeHTML(myChannel.bio||"No channel description yet.")}</div>
     <div class="channel-actions">
-      <button class="primary" onclick="openChannelSetup()">Edit Channel</button>
+      <button class="primary" onclick="openUpload()">＋ Upload video</button>
+      <button class="secondary" onclick="openChannelSetup()">Edit Channel</button>
       <button class="secondary" onclick="showHome()">Back to Home</button>
     </div>
-    <h2 class="section-title">Videos</h2>
-    <p class="empty">You haven't uploaded any videos yet. Video uploads are coming next!</p>`;
+    <h2 class="section-title">Your videos</h2>
+    <div class="video-grid" id="channelVideoGrid">
+      ${videos===null?'<p class="empty">Could not load your videos. Check the browser console for details.</p>':""}
+    </div>`;
+
+  if(videos!==null){
+    const grid=document.getElementById("channelVideoGrid");
+    if(!videos.length){
+      grid.innerHTML='<p class="empty">You haven\'t uploaded any videos yet. Select Upload video to get started.</p>';
+    }else{
+      grid.innerHTML=videos.map(video=>{
+        const thumb=video.thumbnail_url
+          ?'<img src="'+escapeHTML(video.thumbnail_url)+'" alt="">'
+          :'▶';
+        const duration=video.is_short?"SHORT":formatDuration(video.duration_seconds);
+        return `
+          <article class="video-card" onclick="playVideo('${escapeHTML(video.id)}')">
+            <div class="thumbnail">${thumb}<small>${escapeHTML(duration)}</small></div>
+            <div class="video-info">
+              <div class="avatar">H</div>
+              <div>
+                <h3>${escapeHTML(video.title)}</h3>
+                <p>${escapeHTML(video.visibility||"private")} · ${escapeHTML(video.status||"")}</p>
+                <p>${Number(video.views||0).toLocaleString()} views</p>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+  }
 }
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
+
+function openUpload(){
+  if(!currentUser){openAuth("signin");return}
+  if(!myChannel){
+    alert("Create your channel before uploading a video.");
+    openChannelSetup();
+    return;
+  }
+  document.getElementById("uploadForm").reset();
+  document.getElementById("uploadMessage").textContent="";
+  document.getElementById("videoFileInfo").textContent="Choose a video from your device.";
+  selectedVideoDuration=0;
+  document.getElementById("uploadModal").classList.add("show");
 }
-function showHome(){
+function closeUpload(){
+  document.getElementById("uploadModal").classList.remove("show");
+}
+
+function getVideoDuration(file){
+  return new Promise((resolve,reject)=>{
+    const video=document.createElement("video");
+    const url=URL.createObjectURL(file);
+    video.preload="metadata";
+    video.onloadedmetadata=()=>{
+      const duration=video.duration;
+      URL.revokeObjectURL(url);
+      resolve(duration);
+    };
+    video.onerror=()=>{
+      URL.revokeObjectURL(url);
+      reject(new Error("The selected video could not be read."));
+    };
+    video.src=url;
+  });
+}
+
+document.getElementById("videoFile").addEventListener("change",async function(){
+  const file=this.files[0];
+  const info=document.getElementById("videoFileInfo");
+  selectedVideoDuration=0;
+  if(!file){
+    info.textContent="Choose a video from your device.";
+    return;
+  }
+  info.textContent=file.name+" · "+(file.size/1024/1024).toFixed(1)+" MB · Checking duration...";
+  try{
+    selectedVideoDuration=await getVideoDuration(file);
+    info.textContent=file.name+" · "+(file.size/1024/1024).toFixed(1)+" MB · "+formatDuration(selectedVideoDuration);
+    if(!Number.isFinite(selectedVideoDuration)||selectedVideoDuration<=0){
+      info.textContent="Could not determine the video duration.";
+    }
+  }catch(error){
+    info.textContent=error.message;
+  }
+});
+
+function safeFileName(name){
+  return name.toLowerCase().replace(/[^a-z0-9._-]/g,"-").replace(/-+/g,"-").slice(-100);
+}
+
+function setUploadMessage(message,error=false){
+  const el=document.getElementById("uploadMessage");
+  el.textContent=message;
+  el.style.color=error?"#ff7777":"#b8e9b8";
+}
+
+document.getElementById("uploadForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  if(!currentUser){closeUpload();openAuth("signin");return}
+  if(!myChannel){setUploadMessage("Create a channel before uploading.",true);return}
+
+  const videoFile=document.getElementById("videoFile").files[0];
+  const thumbnailFile=document.getElementById("thumbnailFile").files[0];
+  const title=document.getElementById("videoTitle").value.trim();
+  const description=document.getElementById("videoDescription").value.trim();
+  const category=document.getElementById("videoCategory").value;
+  const tags=document.getElementById("videoTags").value
+    .split(",").map(tag=>tag.trim()).filter(Boolean).slice(0,20);
+  const visibility=document.getElementById("videoVisibility").value;
+  const isShort=document.getElementById("isShort").checked;
+  const button=document.getElementById("uploadSubmit");
+
+  if(!videoFile){setUploadMessage("Please choose a video file.",true);return}
+  if(!title){setUploadMessage("Please enter a video title.",true);return}
+  if(isShort&&selectedVideoDuration>60){
+    setUploadMessage("Shorts must be 60 seconds or shorter.",true);
+    return;
+  }
+  if(!selectedVideoDuration){
+    try{selectedVideoDuration=await getVideoDuration(videoFile)}
+    catch(error){setUploadMessage(error.message,true);return}
+  }
+  if(isShort&&selectedVideoDuration>60){
+    setUploadMessage("Shorts must be 60 seconds or shorter.",true);
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Uploading...";
+  setUploadMessage("Uploading your video. Please keep this page open.");
+
+  let uploadedVideoPath=null;
+  let uploadedThumbnailPath=null;
+
+  try{
+    const unique=crypto.randomUUID?crypto.randomUUID():Date.now().toString();
+    const videoPath=currentUser.id+"/"+unique+"-"+safeFileName(videoFile.name);
+
+    const videoUpload=await supabaseClient.storage
+      .from("videos")
+      .upload(videoPath,videoFile,{
+        cacheControl:"3600",
+        upsert:false,
+        contentType:videoFile.type||"application/octet-stream"
+      });
+    if(videoUpload.error)throw videoUpload.error;
+    uploadedVideoPath=videoUpload.data.path;
+
+    let thumbnailUrl=null;
+    if(thumbnailFile){
+      if(!thumbnailFile.type.startsWith("image/")){
+        throw new Error("Please choose a valid image for your thumbnail.");
+      }
+      const thumbnailPath=currentUser.id+"/"+unique+"-"+safeFileName(thumbnailFile.name);
+      const thumbnailUpload=await supabaseClient.storage
+        .from("thumbnails")
+        .upload(thumbnailPath,thumbnailFile,{
+          cacheControl:"3600",
+          upsert:false,
+          contentType:thumbnailFile.type
+        });
+      if(thumbnailUpload.error)throw thumbnailUpload.error;
+      uploadedThumbnailPath=thumbnailUpload.data.path;
+      const publicThumb=supabaseClient.storage
+        .from("thumbnails")
+        .getPublicUrl(uploadedThumbnailPath);
+      thumbnailUrl=publicThumb.data.publicUrl;
+    }
+
+    setUploadMessage("Saving video information...");
+
+    const videoRecord={
+      channel_id:myChannel.id,
+      title,
+      description,
+      video_url:uploadedVideoPath,
+      thumbnail_url:thumbnailUrl,
+      tags,
+      category,
+      is_short:isShort,
+      is_live:false,
+      views:0,
+      visibility,
+      status:"published",
+      duration_seconds:Math.round(selectedVideoDuration)
+    };
+
+    const {error:insertError}=await supabaseClient
+      .from("videos")
+      .insert(videoRecord);
+    if(insertError)throw insertError;
+
+    setUploadMessage("Your video was uploaded successfully!");
+    document.getElementById("uploadForm").reset();
+    selectedVideoDuration=0;
+
+    setTimeout(()=>{
+      closeUpload();
+      showMyChannel();
+      loadPublicVideos();
+    },1200);
+
+  }catch(error){
+    console.error("Upload error:",error);
+    let message=error.message||"Something went wrong during upload.";
+    if(message.toLowerCase().includes("row-level security")){
+      message="Supabase blocked this upload. Please check your Storage and videos table policies.";
+    }
+    setUploadMessage(message,true);
+  }finally{
+    button.disabled=false;
+    button.textContent="Upload Video";
+  }
+});
+
+async function playVideo(videoId){
+  const video=currentVideos.find(item=>item.id===videoId);
+  let selected=video;
+
+  if(!selected&&myChannel){
+    const {data,error}=await supabaseClient.from("videos")
+      .select("*").eq("id",videoId).maybeSingle();
+    if(error||!data){alert("Could not find this video.");return}
+    selected=data;
+  }
+  if(!selected){alert("Could not find this video.");return}
+
+  if(!currentUser||!selected.video_url.startsWith(currentUser.id+"/")){
+    alert("This video is stored privately. Public playback for other viewers is being set up.");
+    return;
+  }
+
+  const {data,error}=await supabaseClient.storage
+    .from("videos")
+    .createSignedUrl(selected.video_url,3600);
+
+  if(error){
+    alert("Could not open this video: "+error.message);
+    return;
+  }
+
+  document.getElementById("playerTitle").textContent=selected.title;
+  document.getElementById("videoPlayer").src=data.signedUrl;
+  document.getElementById("playerMessage").textContent="This private playback link expires after one hour.";
+  document.getElementById("playerModal").classList.add("show");
+  document.getElementById("videoPlayer").play().catch(()=>{});
+}
+function closePlayer(){
+  const player=document.getElementById("videoPlayer");
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+  document.getElementById("playerModal").classList.remove("show");
+}
+
+async function showHome(){
   document.getElementById("mainContent").innerHTML=`
     <div class="categories">
       <button class="category active" onclick="filterCategory('All',this)">All</button>
@@ -441,26 +807,32 @@ function showHome(){
       <button class="category" onclick="filterCategory('Live',this)">Live</button>
     </div>
     <h2 class="section-title">Recommended videos</h2>
-    <div class="video-grid" id="videoGrid">
-      <article class="video-card" data-category="Gaming" data-title="Epic Gaming Moments"><div class="thumbnail">🎮<small>12:45</small></div><div class="video-info"><div class="avatar">G</div><div><h3>Epic Gaming Moments</h3><p>Gaming Channel</p><p>Demo video</p></div></div></article>
-      <article class="video-card" data-category="Music" data-title="Music to Relax To"><div class="thumbnail">🎵<small>3:28</small></div><div class="video-info"><div class="avatar">M</div><div><h3>Music to Relax To</h3><p>Music World</p><p>Demo video</p></div></div></article>
-      <article class="video-card" data-category="Technology" data-title="The Future of Technology"><div class="thumbnail">💻<small>8:16</small></div><div class="video-info"><div class="avatar">T</div><div><h3>The Future of Technology</h3><p>Tech Central</p><p>Demo video</p></div></div></article>
-      <article class="video-card" data-category="Entertainment" data-title="Funny Moments"><div class="thumbnail">😂<small>6:42</small></div><div class="video-info"><div class="avatar">F</div><div><h3>Funny Moments</h3><p>Fun Zone</p><p>Demo video</p></div></div></article>
-      <article class="video-card" data-category="Gaming" data-title="Top Gaming Tips"><div class="thumbnail">🕹️<small>10:05</small></div><div class="video-info"><div class="avatar">P</div><div><h3>Top Gaming Tips</h3><p>Pro Gamer</p><p>Demo video</p></div></div></article>
-      <article class="video-card" data-category="Live" data-title="Live Community Stream"><div class="thumbnail">🔴<small>LIVE</small></div><div class="video-info"><div class="avatar">L</div><div><h3>Live Community Stream</h3><p>HMSTube Live</p><p>Demo listing</p></div></div></article>
-    </div>
-    <h2 class="section-title">⚡ Shorts</h2>
-    <div class="shorts-grid">
-      <div><div class="short">🎮</div><p>Gaming highlights</p></div>
-      <div><div class="short">🐶</div><p>Funny animals</p></div>
-      <div><div class="short">🎧</div><p>Music moments</p></div>
-      <div><div class="short">🚗</div><p>Car edits</p></div>
-      <div><div class="short">🌎</div><p>Amazing places</p></div>
-    </div>
+    <div class="video-grid" id="videoGrid"><p class="empty">Loading videos...</p></div>
     <footer>HMSTube · A place for videos, creators, and communities.</footer>`;
+  await loadPublicVideos();
 }
+
+async function showShorts(){
+  document.getElementById("mainContent").innerHTML=`
+    <h2 class="section-title">⚡ Shorts</h2>
+    <div class="video-grid" id="videoGrid"><p class="empty">Loading Shorts...</p></div>`;
+  const {data,error}=await supabaseClient.from("videos")
+    .select("*")
+    .eq("visibility","public")
+    .eq("status","published")
+    .eq("is_short",true)
+    .order("created_at",{ascending:false});
+  if(error){
+    document.getElementById("videoGrid").innerHTML='<p class="empty">Could not load Shorts: '+escapeHTML(error.message)+'</p>';
+    return;
+  }
+  currentVideos=data||[];
+  renderVideoGrid(currentVideos);
+}
+
 function searchVideos(){
-  const query=document.getElementById("searchInput").value.toLowerCase();
+  const input=document.getElementById("searchInput");
+  const query=input.value.toLowerCase();
   document.querySelectorAll(".video-card").forEach(card=>{
     card.style.display=card.dataset.title.toLowerCase().includes(query)?"":"none";
   });
@@ -472,6 +844,7 @@ function filterCategory(category,button){
     card.style.display=category==="All"||card.dataset.category===category?"":"none";
   });
 }
+
 loadSession();
 </script>
 </body>
