@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -116,14 +117,12 @@ footer{color:#777;font-size:12px;padding:30px 0}
 .shorts-action.liked{color:#ff354f}
 .shorts-action.liked .bubble{background:#35151b;color:#ff354f;border-color:#ff354f55}
 .shorts-action.liked svg{fill:#ff354f;stroke:#ff354f}
-
 .shorts-action.liked .bubble{animation:heartPop .28s ease}
 @keyframes heartPop{
   0%{transform:scale(1)}
   45%{transform:scale(1.25)}
   100%{transform:scale(1)}
 }
-
 .shorts-control{
   position:absolute;z-index:2;left:12px;right:12px;bottom:10px;
   padding:12px 12px 9px;border-radius:12px;
@@ -846,18 +845,39 @@ function getRatioStyle(video){
   if(parts.length!==2||!parts[0]||!parts[1])return "";
   return (parts[0]/parts[1]).toFixed(5);
 }
-function getPlaybackUrl(video){
-  return new Promise(async(resolve,reject)=>{
-    if(!currentUser||!video.video_url.startsWith(currentUser.id+"/")){
-      reject(new Error("This video is stored privately. Public playback for other viewers still needs to be configured."));
-      return;
-    }
-    const {data,error}=await supabaseClient.storage.from("videos")
-      .createSignedUrl(video.video_url,3600);
-    if(error)reject(error);
-    else resolve(data.signedUrl);
-  });
+
+/*
+  PUBLIC PLAYBACK:
+  Public + published videos can be played by signed-out visitors.
+  Private videos can only be played by their owner.
+  The Storage bucket remains private; signed URLs are generated
+  only after checking the video's visibility and publication status.
+*/
+async function getPlaybackUrl(video){
+  if(!video||!video.video_url){
+    throw new Error("This video does not have a valid video file.");
+  }
+
+  const isPublicPublished=
+    video.visibility==="public"&&video.status==="published";
+
+  const isOwner=
+    !!currentUser&&video.video_url.startsWith(currentUser.id+"/");
+
+  if(!isPublicPublished&&!isOwner){
+    throw new Error("This video is private or unavailable. Sign in as its owner to watch it.");
+  }
+
+  const {data,error}=await supabaseClient.storage
+    .from("videos")
+    .createSignedUrl(video.video_url,3600);
+
+  if(error)throw error;
+  if(!data?.signedUrl)throw new Error("Could not create a playback link.");
+
+  return data.signedUrl;
 }
+
 async function openVideo(videoId){
   const video=currentVideos.find(v=>v.id===videoId);
   if(!video){alert("Could not find this video.");return}
@@ -872,7 +892,10 @@ async function openVideo(videoId){
     player.onloadedmetadata=()=>setQualityOptions(player,"videoQuality","videoResolution");
     document.getElementById("videoQuality").innerHTML='<option value="auto">Auto</option>';
     document.getElementById("videoResolution").textContent="";
-    document.getElementById("playerMessage").textContent="Private playback link expires after one hour.";
+    document.getElementById("playerMessage").textContent=
+      video.visibility==="public"&&video.status==="published"
+        ?"Public video · Anyone can watch this video."
+        :"Private video · Playback link expires after one hour.";
     document.getElementById("playerModal").classList.add("show");
     activePlayerVideoId=video.id;
     await loadVideoEngagement(video.id);
@@ -989,8 +1012,7 @@ async function submitComment(inputId,videoId,listId){
   finally{button.disabled=false}
 }
 
-/* Quality menu reports the real resolution of the uploaded source file.
-   This project currently stores one source file rather than transcoded copies. */
+/* Quality menu reports the real resolution of the uploaded source file. */
 function setQualityOptions(player,selectId,resolutionId){
   const select=document.getElementById(selectId);
   if(!select)return;
@@ -1038,8 +1060,7 @@ document.getElementById("shortsProgress").addEventListener("input",event=>{
 const shortsClockPlayer=document.getElementById("shortsPlayer");
 ["timeupdate","loadedmetadata","play","pause","ended"].forEach(name=>shortsClockPlayer.addEventListener(name,updateShortsTime));
 
-/* Single-click pauses/resumes. Double-click likes.
-   The short delay distinguishes a normal click from a double-click. */
+/* Single-click pauses/resumes. Double-click likes. */
 shortsClockPlayer.addEventListener("click",event=>{
   if(event.target!==shortsClockPlayer)return;
   if(shortsClickTimer)clearTimeout(shortsClickTimer);
@@ -1049,7 +1070,6 @@ shortsClockPlayer.addEventListener("click",event=>{
     toggleShortPlayback();
   },SHORTS_CLICK_DELAY);
 });
-
 shortsClockPlayer.addEventListener("dblclick",event=>{
   if(event.target!==shortsClockPlayer)return;
   event.preventDefault();
@@ -1059,8 +1079,6 @@ shortsClockPlayer.addEventListener("dblclick",event=>{
   }
   likeShortFromDoubleClick();
 });
-
-/* Double-click is a like action, not a toggle-off action. */
 async function likeShortFromDoubleClick(){
   if(!activeShortId)return;
   if(!currentUser){
