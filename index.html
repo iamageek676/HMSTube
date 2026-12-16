@@ -7,20 +7,13 @@
 <title>HMSTube</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --orange:#f37321;
-  --bg:#000;
-  --surface:#121212;
-  --surface2:#1e1e1e;
-  --text:#fff;
-  --muted:#aaa;
-}
+:root{--orange:#f37321;--bg:#000;--surface:#121212;--surface2:#1e1e1e;--text:#fff;--muted:#aaa}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input{font:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer;border:0}
 .navbar{height:64px;background:#080808;display:flex;align-items:center;gap:20px;padding:0 22px;position:sticky;top:0;z-index:5;border-bottom:1px solid #222}
-.logo{font-size:24px;font-weight:bold;white-space:nowrap}
+.logo{font-size:24px;font-weight:bold;white-space:nowrap;cursor:pointer}
 .logo span{color:var(--orange)}
 .search{display:flex;flex:1;max-width:600px;margin:auto}
 .search input{width:100%;background:#181818;border:1px solid #333;color:white;padding:12px 16px;border-radius:25px 0 0 25px;outline:none}
@@ -49,62 +42,73 @@ main{flex:1;min-width:0;padding:24px}
 .video-info p{font-size:13px;color:var(--muted);line-height:1.5}
 .shorts-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
 .short{height:220px;border-radius:12px;background:linear-gradient(160deg,#42291d,#171717);display:flex;align-items:center;justify-content:center;font-size:35px}
-.short p{font-size:13px;margin-top:8px}
+.shorts-grid p{font-size:13px;margin-top:8px}
 .empty{color:var(--muted);padding:25px 0}
-.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal-bg{display:none;position:fixed;inset:0;background:#000c;z-index:10;align-items:center;justify-content:center;padding:15px}
 .modal-bg.show{display:flex}
-.modal{background:#171717;border:1px solid #333;border-radius:18px;padding:28px;width:100%;max-width:410px}
+.modal{background:#171717;border:1px solid #333;border-radius:18px;padding:28px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
 .modal h2{margin-bottom:8px}
 .modal .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
-.modal input{width:100%;padding:13px;margin:7px 0;background:#090909;border:1px solid #444;border-radius:9px;color:white;outline:none}
-.modal input:focus{border-color:var(--orange)}
-.modal button{width:100%;margin-top:12px}
+.modal input,.modal textarea{width:100%;padding:13px;margin:7px 0;background:#090909;border:1px solid #444;border-radius:9px;color:white;outline:none}
+.modal textarea{resize:vertical;min-height:90px}
+.modal input:focus,.modal textarea:focus{border-color:var(--orange)}
+.modal button.full{width:100%;margin-top:12px}
 .close{float:right;background:none;color:#aaa;font-size:23px;width:auto!important;margin:0!important}
 .message{font-size:13px;margin-top:14px;line-height:1.5;color:#ddd}
 .switch{color:var(--orange);cursor:pointer;text-align:center;margin-top:17px;font-size:14px}
+.channel-banner{height:180px;border-radius:14px;background:linear-gradient(120deg,#54280f,#f37321,#25140b);margin-bottom:22px}
+.channel-heading{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.channel-avatar{width:85px;height:85px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold}
+.channel-heading h1{font-size:25px;margin-bottom:7px}
+.channel-heading p{color:var(--muted);font-size:14px;margin-top:4px}
+.channel-bio{color:#ddd;line-height:1.6;margin:12px 0 25px;white-space:pre-wrap}
+.channel-actions{display:flex;gap:10px;flex-wrap:wrap}
+.notice{background:#20170f;border:1px solid #70401d;padding:14px;border-radius:10px;color:#f5c49e;margin:15px 0;font-size:14px}
 footer{color:#777;font-size:12px;padding:30px 0}
 @media(max-width:1000px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shorts-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){
- .navbar{padding:0 12px;gap:10px}.logo{font-size:20px}
- .search{max-width:none}.search input{min-width:0}
- .nav-actions{gap:5px}.nav-actions .secondary{display:none}
- .sidebar{width:65px;padding:12px 5px}
- .side-item{font-size:0;text-align:center;padding:14px 4px}
- .side-item:first-letter{font-size:19px}
- main{padding:15px 10px}.video-grid{grid-template-columns:1fr}
- .thumbnail{height:200px}.shorts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .user-label{display:none}
+.navbar{padding:0 12px;gap:10px}.logo{font-size:20px}
+.search{max-width:none}.search input{min-width:0}
+.nav-actions{gap:5px}.nav-actions .secondary{display:none}
+.sidebar{width:65px;padding:12px 5px}
+.side-item{font-size:0;text-align:center;padding:14px 4px}
+.side-item:first-letter{font-size:19px}
+main{padding:15px 10px}.video-grid{grid-template-columns:1fr}
+.thumbnail{height:200px}.shorts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.user-label{display:none}.channel-banner{height:110px}
+.channel-avatar{width:65px;height:65px}
+.channel-heading h1{font-size:20px}
 }
 </style>
 </head>
 <body>
 
 <header class="navbar">
-  <div class="logo">HMS<span>Tube</span></div>
+  <div class="logo" onclick="showHome()">HMS<span>Tube</span></div>
   <div class="search">
     <input id="searchInput" placeholder="Search HMSTube..." oninput="searchVideos()">
     <button onclick="searchVideos()">⌕</button>
   </div>
   <div class="nav-actions">
     <span id="userLabel" class="user-label"></span>
-    <button id="createButton" class="secondary" onclick="requireLogin()">＋ Create</button>
+    <button class="secondary" onclick="openChannelSetup()">＋ Create</button>
     <button id="authButton" class="primary" onclick="openAuth()">Sign In</button>
   </div>
 </header>
 
 <div class="layout">
   <aside class="sidebar">
-    <div class="side-item active">⌂ Home</div>
+    <div class="side-item active" onclick="showHome()">⌂ Home</div>
     <div class="side-item">▣ Shorts</div>
     <div class="side-item">▤ Subscriptions</div>
     <hr style="border-color:#292929;margin:15px 5px">
-    <div class="side-item">◉ Your channel</div>
+    <div class="side-item" onclick="showMyChannel()">◉ Your channel</div>
     <div class="side-item">◷ History</div>
     <div class="side-item">♡ Liked videos</div>
     <div class="side-item">⚙ Settings</div>
   </aside>
 
-  <main>
+  <main id="mainContent">
     <div class="categories">
       <button class="category active" onclick="filterCategory('All',this)">All</button>
       <button class="category" onclick="filterCategory('Gaming',this)">Gaming</button>
@@ -154,6 +158,7 @@ footer{color:#777;font-size:12px;padding:30px 0}
   </main>
 </div>
 
+<!-- Sign in / Sign up -->
 <div class="modal-bg" id="authModal" onclick="if(event.target===this)closeAuth()">
   <div class="modal">
     <button class="close" onclick="closeAuth()">×</button>
@@ -162,145 +167,312 @@ footer{color:#777;font-size:12px;padding:30px 0}
     <form id="authForm">
       <input id="email" type="email" placeholder="Email address" autocomplete="email" required>
       <input id="password" type="password" placeholder="Password" autocomplete="current-password" minlength="6" required>
-      <button class="primary" id="submitButton" type="submit">Sign In</button>
+      <button class="primary full" id="submitButton" type="submit">Sign In</button>
     </form>
     <p id="authMessage" class="message" role="status"></p>
     <div class="switch" id="switchMode" onclick="switchAuthMode()">Don't have an account? Sign up</div>
   </div>
 </div>
 
+<!-- Channel creation / editing -->
+<div class="modal-bg" id="channelModal" onclick="if(event.target===this)closeChannelSetup()">
+  <div class="modal">
+    <button class="close" onclick="closeChannelSetup()">×</button>
+    <h2 id="channelModalTitle">Create your channel</h2>
+    <p class="sub">Choose how people will recognize you on HMSTube.</p>
+    <form id="channelForm">
+      <input id="channelName" maxlength="50" placeholder="Channel name" required>
+      <input id="channelHandle" maxlength="30" placeholder="Handle (example: SwaminK)" required>
+      <textarea id="channelBio" maxlength="500" placeholder="Channel description (optional)"></textarea>
+      <button class="primary full" id="channelSubmit" type="submit">Create Channel</button>
+    </form>
+    <p class="message" id="channelMessage" role="status"></p>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = "https://caidamrvokuxnzaqpsxc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Bik0HkmQDUqC26Xevel8hg_i_nmFBIz";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let authMode="signin";
+let currentUser=null;
+let myChannel=null;
 
-let authMode = "signin";
-let currentUser = null;
-
-function openAuth(mode="signin") {
-  authMode = mode;
+function openAuth(mode="signin"){
+  authMode=mode;
   updateAuthModal();
   document.getElementById("authModal").classList.add("show");
 }
-function closeAuth() {
+function closeAuth(){
   document.getElementById("authModal").classList.remove("show");
-  document.getElementById("authMessage").textContent = "";
+  document.getElementById("authMessage").textContent="";
 }
-function switchAuthMode() {
-  authMode = authMode === "signin" ? "signup" : "signin";
+function switchAuthMode(){
+  authMode=authMode==="signin"?"signup":"signin";
   updateAuthModal();
 }
-function updateAuthModal() {
-  const signup = authMode === "signup";
-  document.getElementById("modalTitle").textContent = signup ? "Create your account" : "Welcome to HMSTube";
-  document.getElementById("modalSubtitle").textContent = signup ? "Join the HMSTube community" : "Sign in to your account";
-  document.getElementById("submitButton").textContent = signup ? "Create Account" : "Sign In";
-  document.getElementById("switchMode").textContent = signup ? "Already have an account? Sign in" : "Don't have an account? Sign up";
-  document.getElementById("password").autocomplete = signup ? "new-password" : "current-password";
-  document.getElementById("authMessage").textContent = "";
+function updateAuthModal(){
+  const signup=authMode==="signup";
+  document.getElementById("modalTitle").textContent=signup?"Create your account":"Welcome to HMSTube";
+  document.getElementById("modalSubtitle").textContent=signup?"Join the HMSTube community":"Sign in to your account";
+  document.getElementById("submitButton").textContent=signup?"Create Account":"Sign In";
+  document.getElementById("switchMode").textContent=signup?"Already have an account? Sign in":"Don't have an account? Sign up";
+  document.getElementById("password").autocomplete=signup?"new-password":"current-password";
+  document.getElementById("authMessage").textContent="";
 }
-function setMessage(message, isError=false) {
-  const el = document.getElementById("authMessage");
-  el.textContent = message;
-  el.style.color = isError ? "#ff7777" : "#b8e9b8";
+function setAuthMessage(message,error=false){
+  const el=document.getElementById("authMessage");
+  el.textContent=message;
+  el.style.color=error?"#ff7777":"#b8e9b8";
 }
-function updateUserInterface(user) {
-  currentUser = user || null;
-  const authButton = document.getElementById("authButton");
-  const userLabel = document.getElementById("userLabel");
-  if (currentUser) {
-    userLabel.textContent = currentUser.email || "Signed in";
-    authButton.textContent = "Sign Out";
-    authButton.onclick = signOut;
-  } else {
-    userLabel.textContent = "";
-    authButton.textContent = "Sign In";
-    authButton.onclick = () => openAuth("signin");
-  }
+function updateUserInterface(user){
+  currentUser=user||null;
+  const button=document.getElementById("authButton");
+  document.getElementById("userLabel").textContent=currentUser?(currentUser.email||"Signed in"):"";
+  button.textContent=currentUser?"Sign Out":"Sign In";
+  button.onclick=currentUser?signOut:()=>openAuth("signin");
 }
-document.getElementById("authForm").addEventListener("submit", async function(event) {
+document.getElementById("authForm").addEventListener("submit",async function(event){
   event.preventDefault();
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const button = document.getElementById("submitButton");
-
-  button.disabled = true;
-  button.textContent = "Please wait...";
-  setMessage("");
-
-  try {
-    if (authMode === "signup") {
-      const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password
-      });
-      if (error) throw error;
-
-      if (data.session) {
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const button=document.getElementById("submitButton");
+  button.disabled=true;
+  button.textContent="Please wait...";
+  setAuthMessage("");
+  try{
+    if(authMode==="signup"){
+      const {data,error}=await supabaseClient.auth.signUp({email,password});
+      if(error)throw error;
+      if(data.session){
         updateUserInterface(data.user);
-        setMessage("Your account was created! You're signed in.");
-        setTimeout(closeAuth, 1200);
-      } else {
-        setMessage("Account created. Check your email if verification is required.");
+        setAuthMessage("Account created! You're signed in.");
+        await loadMyChannel();
+        setTimeout(closeAuth,1000);
+      }else{
+        setAuthMessage("Account created. Check your email if verification is required.");
       }
-    } else {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
-      if (error) throw error;
+    }else{
+      const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+      if(error)throw error;
       updateUserInterface(data.user);
-      setMessage("Successfully signed in!");
-      setTimeout(closeAuth, 900);
+      await loadMyChannel();
+      setAuthMessage("Successfully signed in!");
+      setTimeout(closeAuth,800);
     }
-  } catch (error) {
-    setMessage(error.message || "Something went wrong. Please try again.", true);
-  } finally {
-    button.disabled = false;
-    button.textContent = authMode === "signup" ? "Create Account" : "Sign In";
+  }catch(error){
+    setAuthMessage(error.message||"Something went wrong.",true);
+  }finally{
+    button.disabled=false;
+    button.textContent=authMode==="signup"?"Create Account":"Sign In";
   }
 });
-async function signOut() {
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) {
-    alert("Could not sign out: " + error.message);
+async function signOut(){
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){alert("Could not sign out: "+error.message);return}
+  currentUser=null;
+  myChannel=null;
+  updateUserInterface(null);
+  showHome();
+}
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  updateUserInterface(currentUser);
+  if(currentUser){
+    setTimeout(loadMyChannel,0);
+  }else{
+    myChannel=null;
+  }
+});
+async function loadSession(){
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(!error){
+    currentUser=data.session?.user||null;
+    updateUserInterface(currentUser);
+    if(currentUser)await loadMyChannel();
+  }
+}
+async function loadMyChannel(){
+  if(!currentUser){myChannel=null;return}
+  const {data,error}=await supabaseClient
+    .from("channels")
+    .select("*")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+  if(error){
+    console.error("Channel lookup error:",error);
     return;
   }
-  updateUserInterface(null);
+  myChannel=data;
 }
-async function requireLogin() {
-  if (!currentUser) {
+function openChannelSetup(){
+  if(!currentUser){openAuth("signin");return}
+  if(myChannel){
+    document.getElementById("channelModalTitle").textContent="Edit your channel";
+    document.getElementById("channelName").value=myChannel.name||"";
+    document.getElementById("channelHandle").value=myChannel.handle||"";
+    document.getElementById("channelBio").value=myChannel.bio||"";
+    document.getElementById("channelSubmit").textContent="Save Changes";
+  }else{
+    document.getElementById("channelModalTitle").textContent="Create your channel";
+    document.getElementById("channelName").value="";
+    document.getElementById("channelHandle").value="";
+    document.getElementById("channelBio").value="";
+    document.getElementById("channelSubmit").textContent="Create Channel";
+  }
+  document.getElementById("channelMessage").textContent="";
+  document.getElementById("channelModal").classList.add("show");
+}
+function closeChannelSetup(){
+  document.getElementById("channelModal").classList.remove("show");
+}
+document.getElementById("channelForm").addEventListener("submit",async function(event){
+  event.preventDefault();
+  if(!currentUser){
+    closeChannelSetup();
     openAuth("signin");
     return;
   }
-  alert("You're signed in! Video uploading is the next feature we'll build.");
-}
-supabaseClient.auth.onAuthStateChange((_event, session) => {
-  updateUserInterface(session?.user || null);
+  const name=document.getElementById("channelName").value.trim();
+  const handle=document.getElementById("channelHandle").value.trim().replace(/^@/,"");
+  const bio=document.getElementById("channelBio").value.trim();
+  const message=document.getElementById("channelMessage");
+  const button=document.getElementById("channelSubmit");
+
+  if(!/^[a-zA-Z0-9_]{3,30}$/.test(handle)){
+    message.style.color="#ff7777";
+    message.textContent="Your handle must be 3–30 characters and use only letters, numbers, or underscores.";
+    return;
+  }
+  if(!name){
+    message.style.color="#ff7777";
+    message.textContent="Please enter a channel name.";
+    return;
+  }
+  button.disabled=true;
+  button.textContent="Saving...";
+  message.textContent="";
+  try{
+    const values={
+      user_id:currentUser.id,
+      name:name,
+      handle:handle,
+      bio:bio
+    };
+    let result;
+    if(myChannel){
+      result=await supabaseClient.from("channels")
+        .update({name,handle,bio})
+        .eq("user_id",currentUser.id)
+        .select()
+        .single();
+    }else{
+      result=await supabaseClient.from("channels")
+        .insert(values)
+        .select()
+        .single();
+    }
+    if(result.error)throw result.error;
+    myChannel=result.data;
+    message.style.color="#b8e9b8";
+    message.textContent="Your channel has been saved!";
+    setTimeout(()=>{
+      closeChannelSetup();
+      showMyChannel();
+    },800);
+  }catch(error){
+    message.style.color="#ff7777";
+    if(error.code==="23505"){
+      message.textContent="That handle is already taken. Please choose another.";
+    }else if(error.code==="23514"){
+      message.textContent="Invalid handle. Use 3–30 letters, numbers, or underscores.";
+    }else{
+      message.textContent=error.message||"Could not save your channel.";
+    }
+  }finally{
+    button.disabled=false;
+    button.textContent=myChannel?"Save Changes":"Create Channel";
+  }
 });
-async function loadSession() {
-  const { data, error } = await supabaseClient.auth.getSession();
-  if (!error) updateUserInterface(data.session?.user || null);
+async function showMyChannel(){
+  if(!currentUser){openAuth("signin");return}
+  await loadMyChannel();
+  const main=document.getElementById("mainContent");
+  if(!myChannel){
+    main.innerHTML=`
+      <h2 class="section-title">Your channel</h2>
+      <div class="notice">You haven't created a channel yet. Create one to start building your HMSTube community.</div>
+      <button class="primary" onclick="openChannelSetup()">＋ Create your channel</button>`;
+    return;
+  }
+  const initial=(myChannel.name||"H").charAt(0).toUpperCase();
+  main.innerHTML=`
+    <div class="channel-banner"></div>
+    <div class="channel-heading">
+      <div class="channel-avatar">${escapeHTML(initial)}</div>
+      <div>
+        <h1>${escapeHTML(myChannel.name)}</h1>
+        <p>@${escapeHTML(myChannel.handle)}</p>
+        <p>HMSTube channel</p>
+      </div>
+    </div>
+    <div class="channel-bio">${escapeHTML(myChannel.bio||"No channel description yet.")}</div>
+    <div class="channel-actions">
+      <button class="primary" onclick="openChannelSetup()">Edit Channel</button>
+      <button class="secondary" onclick="showHome()">Back to Home</button>
+    </div>
+    <h2 class="section-title">Videos</h2>
+    <p class="empty">You haven't uploaded any videos yet. Video uploads are coming next!</p>`;
+}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+function showHome(){
+  document.getElementById("mainContent").innerHTML=`
+    <div class="categories">
+      <button class="category active" onclick="filterCategory('All',this)">All</button>
+      <button class="category" onclick="filterCategory('Gaming',this)">Gaming</button>
+      <button class="category" onclick="filterCategory('Music',this)">Music</button>
+      <button class="category" onclick="filterCategory('Technology',this)">Technology</button>
+      <button class="category" onclick="filterCategory('Entertainment',this)">Entertainment</button>
+      <button class="category" onclick="filterCategory('Live',this)">Live</button>
+    </div>
+    <h2 class="section-title">Recommended videos</h2>
+    <div class="video-grid" id="videoGrid">
+      <article class="video-card" data-category="Gaming" data-title="Epic Gaming Moments"><div class="thumbnail">🎮<small>12:45</small></div><div class="video-info"><div class="avatar">G</div><div><h3>Epic Gaming Moments</h3><p>Gaming Channel</p><p>Demo video</p></div></div></article>
+      <article class="video-card" data-category="Music" data-title="Music to Relax To"><div class="thumbnail">🎵<small>3:28</small></div><div class="video-info"><div class="avatar">M</div><div><h3>Music to Relax To</h3><p>Music World</p><p>Demo video</p></div></div></article>
+      <article class="video-card" data-category="Technology" data-title="The Future of Technology"><div class="thumbnail">💻<small>8:16</small></div><div class="video-info"><div class="avatar">T</div><div><h3>The Future of Technology</h3><p>Tech Central</p><p>Demo video</p></div></div></article>
+      <article class="video-card" data-category="Entertainment" data-title="Funny Moments"><div class="thumbnail">😂<small>6:42</small></div><div class="video-info"><div class="avatar">F</div><div><h3>Funny Moments</h3><p>Fun Zone</p><p>Demo video</p></div></div></article>
+      <article class="video-card" data-category="Gaming" data-title="Top Gaming Tips"><div class="thumbnail">🕹️<small>10:05</small></div><div class="video-info"><div class="avatar">P</div><div><h3>Top Gaming Tips</h3><p>Pro Gamer</p><p>Demo video</p></div></div></article>
+      <article class="video-card" data-category="Live" data-title="Live Community Stream"><div class="thumbnail">🔴<small>LIVE</small></div><div class="video-info"><div class="avatar">L</div><div><h3>Live Community Stream</h3><p>HMSTube Live</p><p>Demo listing</p></div></div></article>
+    </div>
+    <h2 class="section-title">⚡ Shorts</h2>
+    <div class="shorts-grid">
+      <div><div class="short">🎮</div><p>Gaming highlights</p></div>
+      <div><div class="short">🐶</div><p>Funny animals</p></div>
+      <div><div class="short">🎧</div><p>Music moments</p></div>
+      <div><div class="short">🚗</div><p>Car edits</p></div>
+      <div><div class="short">🌎</div><p>Amazing places</p></div>
+    </div>
+    <footer>HMSTube · A place for videos, creators, and communities.</footer>`;
+}
+function searchVideos(){
+  const query=document.getElementById("searchInput").value.toLowerCase();
+  document.querySelectorAll(".video-card").forEach(card=>{
+    card.style.display=card.dataset.title.toLowerCase().includes(query)?"":"none";
+  });
+}
+function filterCategory(category,button){
+  document.querySelectorAll(".category").forEach(el=>el.classList.remove("active"));
+  button.classList.add("active");
+  document.querySelectorAll(".video-card").forEach(card=>{
+    card.style.display=category==="All"||card.dataset.category===category?"":"none";
+  });
 }
 loadSession();
-
-function searchVideos() {
-  const query = document.getElementById("searchInput").value.toLowerCase();
-  document.querySelectorAll(".video-card").forEach(card => {
-    card.style.display = card.dataset.title.toLowerCase().includes(query) ? "" : "none";
-  });
-}
-function filterCategory(category, button) {
-  document.querySelectorAll(".category").forEach(el => el.classList.remove("active"));
-  button.classList.add("active");
-  document.querySelectorAll(".video-card").forEach(card => {
-    card.style.display = category === "All" || card.dataset.category === category ? "" : "none";
-  });
-}
 </script>
 </body>
 </html>
