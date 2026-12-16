@@ -4,851 +4,303 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#000000">
 <title>HMSTube</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
-  --orange: #f37321;
-  --black: #000000;
-  --surface: #121212;
-  --surface2: #1e1e1e;
-  --text: #ffffff;
-  --muted: #aaaaaa;
+  --orange:#f37321;
+  --bg:#000;
+  --surface:#121212;
+  --surface2:#1e1e1e;
+  --text:#fff;
+  --muted:#aaa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.navbar{height:64px;background:#080808;display:flex;align-items:center;gap:20px;padding:0 22px;position:sticky;top:0;z-index:5;border-bottom:1px solid #222}
+.logo{font-size:24px;font-weight:bold;white-space:nowrap}
+.logo span{color:var(--orange)}
+.search{display:flex;flex:1;max-width:600px;margin:auto}
+.search input{width:100%;background:#181818;border:1px solid #333;color:white;padding:12px 16px;border-radius:25px 0 0 25px;outline:none}
+.search button{background:#292929;color:white;padding:0 20px;border-radius:0 25px 25px 0}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.primary{background:var(--orange);color:white;padding:11px 18px;border-radius:22px;font-weight:bold}
+.secondary{background:#252525;color:white;padding:11px 18px;border-radius:22px}
+.user-label{color:var(--muted);font-size:13px;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.layout{display:flex}
+.sidebar{width:220px;padding:18px 12px;height:calc(100vh - 64px);position:sticky;top:64px;overflow:auto;flex-shrink:0}
+.side-item{padding:13px 16px;border-radius:10px;margin-bottom:5px;cursor:pointer;color:#ddd}
+.side-item:hover,.side-item.active{background:#242424}
+.side-item.active{color:var(--orange)}
+main{flex:1;min-width:0;padding:24px}
+.categories{display:flex;gap:10px;overflow-x:auto;margin-bottom:25px;padding-bottom:5px}
+.category{background:#252525;color:white;padding:9px 17px;border-radius:9px;white-space:nowrap}
+.category.active,.category:hover{background:white;color:black}
+.section-title{font-size:22px;margin:20px 0}
+.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px 18px}
+.video-card{min-width:0;cursor:pointer}
+.thumbnail{height:175px;border-radius:12px;background:linear-gradient(135deg,#292929,#50301f);display:flex;align-items:center;justify-content:center;font-size:40px;position:relative}
+.thumbnail small{position:absolute;bottom:9px;right:9px;background:#000c;padding:4px 7px;border-radius:5px;font-size:12px}
+.video-info{display:flex;gap:12px;margin-top:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:bold}
+.video-info h3{font-size:15px;line-height:1.4;margin-bottom:6px}
+.video-info p{font-size:13px;color:var(--muted);line-height:1.5}
+.shorts-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+.short{height:220px;border-radius:12px;background:linear-gradient(160deg,#42291d,#171717);display:flex;align-items:center;justify-content:center;font-size:35px}
+.short p{font-size:13px;margin-top:8px}
+.empty{color:var(--muted);padding:25px 0}
+.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:15px}
+.modal-bg.show{display:flex}
+.modal{background:#171717;border:1px solid #333;border-radius:18px;padding:28px;width:100%;max-width:410px}
+.modal h2{margin-bottom:8px}
+.modal .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.modal input{width:100%;padding:13px;margin:7px 0;background:#090909;border:1px solid #444;border-radius:9px;color:white;outline:none}
+.modal input:focus{border-color:var(--orange)}
+.modal button{width:100%;margin-top:12px}
+.close{float:right;background:none;color:#aaa;font-size:23px;width:auto!important;margin:0!important}
+.message{font-size:13px;margin-top:14px;line-height:1.5;color:#ddd}
+.switch{color:var(--orange);cursor:pointer;text-align:center;margin-top:17px;font-size:14px}
+footer{color:#777;font-size:12px;padding:30px 0}
+@media(max-width:1000px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shorts-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+ .navbar{padding:0 12px;gap:10px}.logo{font-size:20px}
+ .search{max-width:none}.search input{min-width:0}
+ .nav-actions{gap:5px}.nav-actions .secondary{display:none}
+ .sidebar{width:65px;padding:12px 5px}
+ .side-item{font-size:0;text-align:center;padding:14px 4px}
+ .side-item:first-letter{font-size:19px}
+ main{padding:15px 10px}.video-grid{grid-template-columns:1fr}
+ .thumbnail{height:200px}.shorts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .user-label{display:none}
 }
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background: var(--black);
-  color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
-  overflow-x: hidden;
-}
-
-button, input {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-  border: none;
-}
-
-.navbar {
-  height: 66px;
-  background: #080808;
-  border-bottom: 1px solid #222;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  padding: 0 24px;
-  gap: 25px;
-}
-
-.menu-btn {
-  background: transparent;
-  color: white;
-  font-size: 25px;
-  padding: 7px;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: 900;
-  letter-spacing: -1px;
-  white-space: nowrap;
-}
-
-.logo span {
-  color: var(--orange);
-}
-
-.search-area {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  max-width: 650px;
-  margin: auto;
-}
-
-.search-box {
-  width: 100%;
-  display: flex;
-  background: #121212;
-  border: 1px solid #333;
-  border-radius: 30px;
-  overflow: hidden;
-}
-
-.search-box input {
-  flex: 1;
-  min-width: 0;
-  padding: 12px 18px;
-  color: white;
-  background: transparent;
-  border: none;
-  outline: none;
-}
-
-.search-box button {
-  width: 58px;
-  color: white;
-  background: #292929;
-  font-size: 19px;
-}
-
-.search-box button:hover {
-  background: var(--orange);
-}
-
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.create-btn {
-  background: #222;
-  color: white;
-  border-radius: 22px;
-  padding: 10px 17px;
-  font-weight: bold;
-}
-
-.create-btn:hover {
-  background: #333;
-}
-
-.signin-btn {
-  color: var(--orange);
-  background: transparent;
-  border: 1px solid var(--orange);
-  padding: 10px 17px;
-  border-radius: 22px;
-  font-weight: bold;
-}
-
-.signin-btn:hover {
-  background: var(--orange);
-  color: white;
-}
-
-.sidebar {
-  position: fixed;
-  top: 66px;
-  bottom: 0;
-  left: 0;
-  width: 225px;
-  background: #080808;
-  padding: 20px 12px;
-  border-right: 1px solid #1b1b1b;
-  z-index: 50;
-  transition: width .2s;
-  overflow-y: auto;
-}
-
-.sidebar.collapsed {
-  width: 75px;
-}
-
-.side-link {
-  display: flex;
-  align-items: center;
-  gap: 19px;
-  padding: 13px 14px;
-  border-radius: 10px;
-  color: #ddd;
-  cursor: pointer;
-  margin-bottom: 5px;
-  white-space: nowrap;
-}
-
-.side-link:hover,
-.side-link.active {
-  background: #252525;
-  color: white;
-}
-
-.side-link.active .side-icon {
-  color: var(--orange);
-}
-
-.side-icon {
-  font-size: 21px;
-  width: 22px;
-  text-align: center;
-}
-
-.side-text {
-  font-size: 14px;
-}
-
-.sidebar.collapsed .side-text,
-.sidebar.collapsed .side-divider,
-.sidebar.collapsed .side-heading {
-  display: none;
-}
-
-.sidebar.collapsed .side-link {
-  justify-content: center;
-  padding: 14px 5px;
-}
-
-.side-divider {
-  border-top: 1px solid #292929;
-  margin: 15px 0;
-}
-
-.side-heading {
-  color: #888;
-  font-size: 12px;
-  padding: 10px 14px;
-  text-transform: uppercase;
-}
-
-.main {
-  margin-left: 225px;
-  padding: 88px 28px 40px;
-  transition: margin-left .2s;
-}
-
-.main.expanded {
-  margin-left: 75px;
-}
-
-.categories {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 20px;
-  scrollbar-width: none;
-}
-
-.categories::-webkit-scrollbar {
-  display: none;
-}
-
-.category {
-  background: #222;
-  color: white;
-  padding: 9px 17px;
-  border-radius: 9px;
-  white-space: nowrap;
-  font-size: 13px;
-  transition: .2s;
-}
-
-.category:hover {
-  background: #383838;
-}
-
-.category.active {
-  background: var(--orange);
-  color: white;
-}
-
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 21px;
-  margin: 15px 0 20px;
-}
-
-.section-title .orange {
-  color: var(--orange);
-}
-
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 30px 17px;
-}
-
-.video-card {
-  min-width: 0;
-  cursor: pointer;
-}
-
-.thumbnail {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #292929, #111);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  transition: border-radius .2s;
-}
-
-.video-card:hover .thumbnail {
-  border-radius: 6px;
-}
-
-.thumbnail .big-icon {
-  font-size: 45px;
-  color: #ffffff80;
-}
-
-.thumbnail::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, transparent, #00000045);
-}
-
-.thumb-1 { background: linear-gradient(135deg,#42200d,#f37321,#111); }
-.thumb-2 { background: linear-gradient(135deg,#071d3c,#1259a5,#111); }
-.thumb-3 { background: linear-gradient(135deg,#262626,#6e3939,#111); }
-.thumb-4 { background: linear-gradient(135deg,#172b21,#4c8059,#111); }
-.thumb-5 { background: linear-gradient(135deg,#251642,#794bb0,#111); }
-.thumb-6 { background: linear-gradient(135deg,#382b13,#a18439,#111); }
-
-.duration {
-  position: absolute;
-  bottom: 9px;
-  right: 9px;
-  z-index: 2;
-  background: #000000d9;
-  color: white;
-  font-size: 11px;
-  padding: 4px 6px;
-  border-radius: 4px;
-}
-
-.video-info {
-  display: flex;
-  gap: 12px;
-  padding-top: 12px;
-}
-
-.avatar {
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--orange);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-}
-
-.video-details {
-  min-width: 0;
-}
-
-.video-details h3 {
-  font-size: 14px;
-  line-height: 1.4;
-  margin-bottom: 6px;
-}
-
-.video-details p {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.shorts-section {
-  margin: 40px 0;
-}
-
-.shorts-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 15px;
-}
-
-.short-card {
-  cursor: pointer;
-  min-width: 0;
-}
-
-.short-thumbnail {
-  aspect-ratio: 9 / 14;
-  border-radius: 12px;
-  background: linear-gradient(150deg,#42200d,#f37321,#101010);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.short-thumbnail.s2 { background: linear-gradient(150deg,#142c50,#3378bd,#111); }
-.short-thumbnail.s3 { background: linear-gradient(150deg,#321d3f,#a24c8c,#111); }
-.short-thumbnail.s4 { background: linear-gradient(150deg,#17412c,#51966a,#111); }
-.short-thumbnail.s5 { background: linear-gradient(150deg,#5a3515,#bb8738,#111); }
-
-.short-thumbnail span {
-  font-size: 35px;
-  opacity: .8;
-}
-
-.short-caption {
-  font-size: 13px;
-  font-weight: bold;
-  margin-top: 10px;
-  line-height: 1.4;
-}
-
-.short-views {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 5px;
-}
-
-.empty-state {
-  display: none;
-  text-align: center;
-  padding: 60px 15px;
-  color: var(--muted);
-}
-
-.empty-state div {
-  font-size: 42px;
-  margin-bottom: 15px;
-}
-
-.modal-bg {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: #000000c9;
-  z-index: 300;
-  align-items: center;
-  justify-content: center;
-  padding: 15px;
-}
-
-.modal-bg.show {
-  display: flex;
-}
-
-.modal {
-  width: 100%;
-  max-width: 410px;
-  background: #181818;
-  border: 1px solid #333;
-  border-radius: 17px;
-  padding: 28px;
-  position: relative;
-}
-
-.modal h2 {
-  margin-bottom: 10px;
-}
-
-.modal p {
-  color: var(--muted);
-  font-size: 13px;
-  margin-bottom: 20px;
-  line-height: 1.5;
-}
-
-.modal input {
-  width: 100%;
-  background: #090909;
-  border: 1px solid #444;
-  padding: 13px;
-  border-radius: 8px;
-  color: white;
-  margin-bottom: 12px;
-  outline: none;
-}
-
-.modal input:focus {
-  border-color: var(--orange);
-}
-
-.modal-action {
-  width: 100%;
-  padding: 13px;
-  border-radius: 8px;
-  color: white;
-  background: var(--orange);
-  font-weight: bold;
-  margin-top: 7px;
-}
-
-.close-modal {
-  position: absolute;
-  right: 17px;
-  top: 14px;
-  color: white;
-  background: transparent;
-  font-size: 23px;
-}
-
-.modal-message {
-  color: var(--orange);
-  font-size: 12px;
-  margin-top: 12px;
-}
-
-.mobile-menu {
-  display: none;
-}
-
-@media (min-width: 1500px) {
-  .video-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
-}
-
-@media (max-width: 1100px) {
-  .video-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .shorts-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
-  .short-card:nth-child(5) { display:none; }
-}
-
-@media (max-width: 700px) {
-  .navbar { padding: 0 12px; gap: 10px; height: 58px; }
-  .logo { font-size: 21px; }
-  .menu-btn { display:none; }
-  .search-area { max-width: none; }
-  .search-box input { padding: 10px; }
-  .search-box button { width: 40px; }
-  .create-btn { display:none; }
-  .signin-btn { padding: 9px 11px; font-size: 12px; }
-  .sidebar { display:none; }
-  .main, .main.expanded { margin-left: 0; padding: 75px 13px 30px; }
-  .video-grid { grid-template-columns: repeat(1,minmax(0,1fr)); gap: 25px; }
-  .shorts-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .short-card:nth-child(n+3) { display:none; }
-  .categories { padding-bottom: 15px; }
-  .video-details h3 { font-size: 14px; }
-}
-
 </style>
 </head>
-
 <body>
 
 <header class="navbar">
-  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-
-  <div class="logo"><span>HMS</span>Tube</div>
-
-  <div class="search-area">
-    <div class="search-box">
-      <input id="searchInput" type="search"
-        placeholder="Search HMSTube..."
-        oninput="searchVideos()">
-      <button onclick="searchVideos()">⌕</button>
-    </div>
+  <div class="logo">HMS<span>Tube</span></div>
+  <div class="search">
+    <input id="searchInput" placeholder="Search HMSTube..." oninput="searchVideos()">
+    <button onclick="searchVideos()">⌕</button>
   </div>
-
   <div class="nav-actions">
-    <button class="create-btn" onclick="openModal('createModal')">＋ Create</button>
-    <button class="signin-btn" onclick="openModal('authModal')">Sign In</button>
+    <span id="userLabel" class="user-label"></span>
+    <button id="createButton" class="secondary" onclick="requireLogin()">＋ Create</button>
+    <button id="authButton" class="primary" onclick="openAuth()">Sign In</button>
   </div>
 </header>
 
-<aside class="sidebar" id="sidebar">
-  <div class="side-link active" onclick="navigate('Home',this)">
-    <span class="side-icon">⌂</span><span class="side-text">Home</span>
-  </div>
-  <div class="side-link" onclick="navigate('Shorts',this)">
-    <span class="side-icon">▶</span><span class="side-text">Shorts</span>
-  </div>
-  <div class="side-link" onclick="openModal('authModal')">
-    <span class="side-icon">▤</span><span class="side-text">Subscriptions</span>
-  </div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-item active">⌂ Home</div>
+    <div class="side-item">▣ Shorts</div>
+    <div class="side-item">▤ Subscriptions</div>
+    <hr style="border-color:#292929;margin:15px 5px">
+    <div class="side-item">◉ Your channel</div>
+    <div class="side-item">◷ History</div>
+    <div class="side-item">♡ Liked videos</div>
+    <div class="side-item">⚙ Settings</div>
+  </aside>
 
-  <div class="side-divider"></div>
+  <main>
+    <div class="categories">
+      <button class="category active" onclick="filterCategory('All',this)">All</button>
+      <button class="category" onclick="filterCategory('Gaming',this)">Gaming</button>
+      <button class="category" onclick="filterCategory('Music',this)">Music</button>
+      <button class="category" onclick="filterCategory('Technology',this)">Technology</button>
+      <button class="category" onclick="filterCategory('Entertainment',this)">Entertainment</button>
+      <button class="category" onclick="filterCategory('Live',this)">Live</button>
+    </div>
 
-  <div class="side-heading">Explore</div>
-
-  <div class="side-link" onclick="navigate('Trending',this)">
-    <span class="side-icon">🔥</span><span class="side-text">Trending</span>
-  </div>
-  <div class="side-link" onclick="navigate('Music',this)">
-    <span class="side-icon">♫</span><span class="side-text">Music</span>
-  </div>
-  <div class="side-link" onclick="navigate('Gaming',this)">
-    <span class="side-icon">🎮</span><span class="side-text">Gaming</span>
-  </div>
-  <div class="side-link" onclick="navigate('Live',this)">
-    <span class="side-icon">🔴</span><span class="side-text">Live</span>
-  </div>
-
-  <div class="side-divider"></div>
-
-  <div class="side-heading">You</div>
-
-  <div class="side-link" onclick="openModal('authModal')">
-    <span class="side-icon">👤</span><span class="side-text">Your Channel</span>
-  </div>
-  <div class="side-link" onclick="openModal('authModal')">
-    <span class="side-icon">◷</span><span class="side-text">History</span>
-  </div>
-</aside>
-
-<main class="main" id="main">
-
-  <div class="categories">
-    <button class="category active" onclick="filterCategory('All',this)">All</button>
-    <button class="category" onclick="filterCategory('Gaming',this)">Gaming</button>
-    <button class="category" onclick="filterCategory('Music',this)">Music</button>
-    <button class="category" onclick="filterCategory('Technology',this)">Technology</button>
-    <button class="category" onclick="filterCategory('Live',this)">Live</button>
-    <button class="category" onclick="filterCategory('Entertainment',this)">Entertainment</button>
-    <button class="category" onclick="filterCategory('Sports',this)">Sports</button>
-    <button class="category" onclick="filterCategory('Education',this)">Education</button>
-  </div>
-
-  <section id="homeSection">
-    <h2 class="section-title">Recommended for you</h2>
-
+    <h2 class="section-title">Recommended videos</h2>
     <div class="video-grid" id="videoGrid">
-
       <article class="video-card" data-category="Gaming" data-title="Epic Gaming Moments">
-        <div class="thumbnail thumb-1"><span class="big-icon">🎮</span><span class="duration">12:45</span></div>
-        <div class="video-info">
-          <div class="avatar">H</div>
-          <div class="video-details">
-            <h3>Epic Gaming Moments You Need to See!</h3>
-            <p>HMSTube Gaming</p><p>12K views · 2 days ago</p>
-          </div>
-        </div>
+        <div class="thumbnail">🎮<small>12:45</small></div>
+        <div class="video-info"><div class="avatar">G</div><div><h3>Epic Gaming Moments</h3><p>Gaming Channel</p><p>Demo video</p></div></div>
       </article>
-
-      <article class="video-card" data-category="Music" data-title="Music Mix 2026">
-        <div class="thumbnail thumb-2"><span class="big-icon">♫</span><span class="duration">32:18</span></div>
-        <div class="video-info">
-          <div class="avatar">M</div>
-          <div class="video-details">
-            <h3>The Ultimate Music Mix 2026</h3>
-            <p>Music World</p><p>85K views · 1 week ago</p>
-          </div>
-        </div>
+      <article class="video-card" data-category="Music" data-title="Music to Relax To">
+        <div class="thumbnail">🎵<small>3:28</small></div>
+        <div class="video-info"><div class="avatar">M</div><div><h3>Music to Relax To</h3><p>Music World</p><p>Demo video</p></div></div>
       </article>
-
-      <article class="video-card" data-category="Technology" data-title="Future Technology">
-        <div class="thumbnail thumb-3"><span class="big-icon">💻</span><span class="duration">18:52</span></div>
-        <div class="video-info">
-          <div class="avatar">T</div>
-          <div class="video-details">
-            <h3>Technology That Will Change Everything</h3>
-            <p>Tech Central</p><p>24K views · 4 days ago</p>
-          </div>
-        </div>
+      <article class="video-card" data-category="Technology" data-title="The Future of Technology">
+        <div class="thumbnail">💻<small>8:16</small></div>
+        <div class="video-info"><div class="avatar">T</div><div><h3>The Future of Technology</h3><p>Tech Central</p><p>Demo video</p></div></div>
       </article>
-
-      <article class="video-card" data-category="Entertainment" data-title="Amazing Moments">
-        <div class="thumbnail thumb-4"><span class="big-icon">✨</span><span class="duration">09:31</span></div>
-        <div class="video-info">
-          <div class="avatar">A</div>
-          <div class="video-details">
-            <h3>10 Amazing Moments Caught on Camera</h3>
-            <p>Amazing Clips</p><p>190K views · 3 days ago</p>
-          </div>
-        </div>
+      <article class="video-card" data-category="Entertainment" data-title="Funny Moments">
+        <div class="thumbnail">😂<small>6:42</small></div>
+        <div class="video-info"><div class="avatar">F</div><div><h3>Funny Moments</h3><p>Fun Zone</p><p>Demo video</p></div></div>
       </article>
-
-      <article class="video-card" data-category="Gaming" data-title="Gaming Setup">
-        <div class="thumbnail thumb-5"><span class="big-icon">🖥️</span><span class="duration">15:06</span></div>
-        <div class="video-info">
-          <div class="avatar">G</div>
-          <div class="video-details">
-            <h3>Building the Ultimate Gaming Setup</h3>
-            <p>Setup Studio</p><p>46K views · 5 days ago</p>
-          </div>
-        </div>
+      <article class="video-card" data-category="Gaming" data-title="Top Gaming Tips">
+        <div class="thumbnail">🕹️<small>10:05</small></div>
+        <div class="video-info"><div class="avatar">P</div><div><h3>Top Gaming Tips</h3><p>Pro Gamer</p><p>Demo video</p></div></div>
       </article>
-
-      <article class="video-card" data-category="Education" data-title="Learn Something New">
-        <div class="thumbnail thumb-6"><span class="big-icon">📚</span><span class="duration">21:40</span></div>
-        <div class="video-info">
-          <div class="avatar">L</div>
-          <div class="video-details">
-            <h3>Learn Something New Every Day</h3>
-            <p>Learn With Us</p><p>9K views · 1 day ago</p>
-          </div>
-        </div>
+      <article class="video-card" data-category="Live" data-title="Live Community Stream">
+        <div class="thumbnail">🔴<small>LIVE</small></div>
+        <div class="video-info"><div class="avatar">L</div><div><h3>Live Community Stream</h3><p>HMSTube Live</p><p>Demo listing</p></div></div>
       </article>
-
     </div>
 
-    <div class="empty-state" id="emptyState">
-      <div>🔎</div>
-      <h3>No videos found</h3>
-      <p>Try searching for something else.</p>
+    <h2 class="section-title">⚡ Shorts</h2>
+    <div class="shorts-grid">
+      <div><div class="short">🎮</div><p>Gaming highlights</p></div>
+      <div><div class="short">🐶</div><p>Funny animals</p></div>
+      <div><div class="short">🎧</div><p>Music moments</p></div>
+      <div><div class="short">🚗</div><p>Car edits</p></div>
+      <div><div class="short">🌎</div><p>Amazing places</p></div>
     </div>
-
-    <section class="shorts-section" id="shortsSection">
-      <h2 class="section-title"><span class="orange">▶</span> Shorts</h2>
-
-      <div class="shorts-grid">
-        <div class="short-card" onclick="openShorts()">
-          <div class="short-thumbnail"><span>🎮</span></div>
-          <div class="short-caption">Gaming moments you won't believe!</div>
-          <div class="short-views">1.2K views</div>
-        </div>
-        <div class="short-card" onclick="openShorts()">
-          <div class="short-thumbnail s2"><span>🌎</span></div>
-          <div class="short-caption">Amazing places around the world</div>
-          <div class="short-views">8.4K views</div>
-        </div>
-        <div class="short-card" onclick="openShorts()">
-          <div class="short-thumbnail s3"><span>🎵</span></div>
-          <div class="short-caption">Music that hits different</div>
-          <div class="short-views">5.7K views</div>
-        </div>
-        <div class="short-card" onclick="openShorts()">
-          <div class="short-thumbnail s4"><span>🚀</span></div>
-          <div class="short-caption">The future is incredible</div>
-          <div class="short-views">3.1K views</div>
-        </div>
-        <div class="short-card" onclick="openShorts()">
-          <div class="short-thumbnail s5"><span>🏎️</span></div>
-          <div class="short-caption">Supercar compilation</div>
-          <div class="short-views">18K views</div>
-        </div>
-      </div>
-    </section>
-
-  </section>
-
-</main>
-
-<!-- SIGN IN MODAL -->
-<div class="modal-bg" id="authModal" onclick="outsideClose(event,'authModal')">
-  <div class="modal">
-    <button class="close-modal" onclick="closeModal('authModal')">×</button>
-    <h2>Welcome to <span style="color:#f37321">HMSTube</span></h2>
-    <p>Sign in or create an account to like, comment, subscribe and upload content.</p>
-    <input type="email" placeholder="Email address">
-    <input type="password" placeholder="Password">
-    <button class="modal-action" onclick="showMessage('authMessage','Authentication will be connected in the next setup step.')">Continue</button>
-    <div id="authMessage" class="modal-message"></div>
-  </div>
+    <footer>HMSTube · A place for videos, creators, and communities.</footer>
+  </main>
 </div>
 
-<!-- CREATE MODAL -->
-<div class="modal-bg" id="createModal" onclick="outsideClose(event,'createModal')">
+<div class="modal-bg" id="authModal" onclick="if(event.target===this)closeAuth()">
   <div class="modal">
-    <button class="close-modal" onclick="closeModal('createModal')">×</button>
-    <h2>Create on HMSTube</h2>
-    <p>Choose what you want to create. You'll need an account and channel to publish.</p>
-    <button class="modal-action" onclick="requireAccount()">＋ Upload Video</button>
-    <button class="modal-action" onclick="requireAccount()">▶ Create Short</button>
-    <button class="modal-action" onclick="requireAccount()">✎ Community Post</button>
-    <button class="modal-action" onclick="requireAccount()">🔴 Go Live</button>
+    <button class="close" onclick="closeAuth()">×</button>
+    <h2 id="modalTitle">Welcome to HMSTube</h2>
+    <p class="sub" id="modalSubtitle">Sign in to your account</p>
+    <form id="authForm">
+      <input id="email" type="email" placeholder="Email address" autocomplete="email" required>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" minlength="6" required>
+      <button class="primary" id="submitButton" type="submit">Sign In</button>
+    </form>
+    <p id="authMessage" class="message" role="status"></p>
+    <div class="switch" id="switchMode" onclick="switchAuthMode()">Don't have an account? Sign up</div>
   </div>
 </div>
 
 <script>
-let currentCategory = "All";
+const SUPABASE_URL = "https://caidamrvokuxnzaqpsxc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Bik0HkmQDUqC26Xevel8hg_i_nmFBIz";
 
-function toggleSidebar() {
-  document.getElementById("sidebar").classList.toggle("collapsed");
-  document.getElementById("main").classList.toggle("expanded");
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let authMode = "signin";
+let currentUser = null;
+
+function openAuth(mode="signin") {
+  authMode = mode;
+  updateAuthModal();
+  document.getElementById("authModal").classList.add("show");
 }
-
-function openModal(id) {
-  document.getElementById(id).classList.add("show");
+function closeAuth() {
+  document.getElementById("authModal").classList.remove("show");
+  document.getElementById("authMessage").textContent = "";
 }
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove("show");
+function switchAuthMode() {
+  authMode = authMode === "signin" ? "signup" : "signin";
+  updateAuthModal();
 }
-
-function outsideClose(event,id) {
-  if (event.target.id === id) closeModal(id);
+function updateAuthModal() {
+  const signup = authMode === "signup";
+  document.getElementById("modalTitle").textContent = signup ? "Create your account" : "Welcome to HMSTube";
+  document.getElementById("modalSubtitle").textContent = signup ? "Join the HMSTube community" : "Sign in to your account";
+  document.getElementById("submitButton").textContent = signup ? "Create Account" : "Sign In";
+  document.getElementById("switchMode").textContent = signup ? "Already have an account? Sign in" : "Don't have an account? Sign up";
+  document.getElementById("password").autocomplete = signup ? "new-password" : "current-password";
+  document.getElementById("authMessage").textContent = "";
 }
-
-function showMessage(id,message) {
-  document.getElementById(id).textContent = message;
+function setMessage(message, isError=false) {
+  const el = document.getElementById("authMessage");
+  el.textContent = message;
+  el.style.color = isError ? "#ff7777" : "#b8e9b8";
 }
-
-function requireAccount() {
-  closeModal("createModal");
-  openModal("authModal");
+function updateUserInterface(user) {
+  currentUser = user || null;
+  const authButton = document.getElementById("authButton");
+  const userLabel = document.getElementById("userLabel");
+  if (currentUser) {
+    userLabel.textContent = currentUser.email || "Signed in";
+    authButton.textContent = "Sign Out";
+    authButton.onclick = signOut;
+  } else {
+    userLabel.textContent = "";
+    authButton.textContent = "Sign In";
+    authButton.onclick = () => openAuth("signin");
+  }
 }
+document.getElementById("authForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const button = document.getElementById("submitButton");
 
-function filterCategory(category,button) {
-  currentCategory = category;
+  button.disabled = true;
+  button.textContent = "Please wait...";
+  setMessage("");
 
-  document.querySelectorAll(".category").forEach(item => {
-    item.classList.remove("active");
-  });
+  try {
+    if (authMode === "signup") {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password
+      });
+      if (error) throw error;
 
-  button.classList.add("active");
-  searchVideos();
+      if (data.session) {
+        updateUserInterface(data.user);
+        setMessage("Your account was created! You're signed in.");
+        setTimeout(closeAuth, 1200);
+      } else {
+        setMessage("Account created. Check your email if verification is required.");
+      }
+    } else {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+      if (error) throw error;
+      updateUserInterface(data.user);
+      setMessage("Successfully signed in!");
+      setTimeout(closeAuth, 900);
+    }
+  } catch (error) {
+    setMessage(error.message || "Something went wrong. Please try again.", true);
+  } finally {
+    button.disabled = false;
+    button.textContent = authMode === "signup" ? "Create Account" : "Sign In";
+  }
+});
+async function signOut() {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    alert("Could not sign out: " + error.message);
+    return;
+  }
+  updateUserInterface(null);
 }
+async function requireLogin() {
+  if (!currentUser) {
+    openAuth("signin");
+    return;
+  }
+  alert("You're signed in! Video uploading is the next feature we'll build.");
+}
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  updateUserInterface(session?.user || null);
+});
+async function loadSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (!error) updateUserInterface(data.session?.user || null);
+}
+loadSession();
 
 function searchVideos() {
   const query = document.getElementById("searchInput").value.toLowerCase();
-  const cards = document.querySelectorAll(".video-card");
-  let visible = 0;
-
-  cards.forEach(card => {
-    const title = card.dataset.title.toLowerCase();
-    const category = card.dataset.category;
-
-    const matchesSearch = title.includes(query);
-    const matchesCategory = currentCategory === "All" ||
-      currentCategory === category;
-
-    const show = matchesSearch && matchesCategory;
-
-    card.style.display = show ? "" : "none";
-    if (show) visible++;
+  document.querySelectorAll(".video-card").forEach(card => {
+    card.style.display = card.dataset.title.toLowerCase().includes(query) ? "" : "none";
   });
-
-  document.getElementById("emptyState").style.display =
-    visible === 0 ? "block" : "none";
 }
-
-function navigate(section,element) {
-  document.querySelectorAll(".side-link").forEach(link => {
-    link.classList.remove("active");
+function filterCategory(category, button) {
+  document.querySelectorAll(".category").forEach(el => el.classList.remove("active"));
+  button.classList.add("active");
+  document.querySelectorAll(".video-card").forEach(card => {
+    card.style.display = category === "All" || card.dataset.category === category ? "" : "none";
   });
-
-  element.classList.add("active");
-
-  if (section === "Home") {
-    currentCategory = "All";
-    document.querySelectorAll(".category").forEach(item => {
-      item.classList.toggle("active", item.textContent === "All");
-    });
-    searchVideos();
-  } else if (["Gaming","Music"].includes(section)) {
-    currentCategory = section;
-    document.querySelectorAll(".category").forEach(item => {
-      item.classList.toggle("active", item.textContent === section);
-    });
-    searchVideos();
-  } else {
-    currentCategory = "All";
-    document.querySelectorAll(".category").forEach(item => {
-      item.classList.toggle("active", item.textContent === "All");
-    });
-    searchVideos();
-    if (section === "Shorts") {
-      document.getElementById("shortsSection").scrollIntoView({
-        behavior: "smooth"
-      });
-    }
-  }
-}
-
-function openShorts() {
-  alert("The Shorts player will be implemented in a later development step.");
 }
 </script>
-
 </body>
 </html>
