@@ -97,6 +97,29 @@ footer{color:#777;font-size:12px;padding:30px 0}
 /* Regular video player */
 .player-modal{max-width:1000px;width:100%}
 .player-modal video{display:block;width:100%;max-height:65vh;background:#000;border-radius:10px;object-fit:contain}
+.quality-row{display:flex;align-items:center;gap:10px;margin:10px 0;color:#aaa;font-size:13px}
+.quality-row select,.shorts-control select{background:#222;color:#fff;border:1px solid #555;border-radius:8px;padding:8px 10px}
+.like-button{display:inline-flex;align-items:center;gap:9px;background:#292929;color:#eee;padding:10px 16px;border-radius:24px;font-weight:700;transition:background .18s,color .18s}
+.like-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.like-button.liked{background:#35151b;color:#ff354f}
+.like-button.liked svg{fill:#ff354f;stroke:#ff354f}
+.shorts-action{display:flex;flex-direction:column;align-items:center;gap:7px;color:#f5f5f5;background:transparent;font-size:12px;font-weight:600;min-width:58px}
+.shorts-action .bubble{width:52px;height:52px;border-radius:50%;background:#202124eF;border:1px solid #ffffff20;box-shadow:0 3px 14px #0008;display:flex;align-items:center;justify-content:center;transition:transform .18s,background .18s,color .18s}
+.shorts-action:hover .bubble{transform:scale(1.08);background:#34363a}
+.shorts-action svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.shorts-action.liked{color:#ff354f}
+.shorts-action.liked .bubble{background:#35151b;color:#ff354f;border-color:#ff354f55}
+.shorts-action.liked svg{fill:#ff354f;stroke:#ff354f}
+.shorts-control{position:absolute;z-index:2;left:12px;right:12px;bottom:10px;padding:12px 12px 9px;border-radius:12px;background:linear-gradient(transparent,#000d 25%,#000e);display:flex;flex-direction:column;gap:8px}
+.shorts-progress{width:100%;height:4px;accent-color:#f37321;cursor:pointer}
+.shorts-control-row{display:flex;align-items:center;gap:10px;min-width:0}
+.shorts-control button{background:transparent;color:white;display:grid;place-items:center;padding:3px}
+.shorts-control button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shorts-time{font-size:12px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.shorts-control select{margin-left:auto;max-width:125px;font-size:12px;padding:6px 7px;background:#111d}
+.shorts-stage video{width:100%;height:100%;object-fit:contain;background:#000}
+.shorts-details{bottom:66px}
+.shorts-actions{padding-bottom:22px;gap:20px}
 .player-title{margin:14px 0 8px}
 .player-description{color:#ccc;font-size:14px;line-height:1.6;white-space:pre-wrap}
 .engagement{margin-top:18px;border-top:1px solid #333;padding-top:16px}
@@ -168,6 +191,19 @@ footer{color:#777;font-size:12px;padding:30px 0}
 .ratio-control{display:flex;gap:8px;flex-wrap:wrap}
 .ratio-control button{background:#292929;color:#eee;padding:8px 12px;border-radius:8px}
 .ratio-control button.active{background:var(--orange)}
+/* Final overrides for the refreshed player and engagement controls */
+.engagement-row .like-button.liked{background:#35151b!important;color:#ff354f!important}
+.engagement-row .like-button.liked svg{fill:#ff354f;stroke:#ff354f}
+.shorts-details{bottom:78px!important}
+.shorts-action{min-width:58px;font-size:12px;font-weight:600;gap:7px}
+.shorts-action .bubble{width:52px;height:52px;background:#202124eF;border:1px solid #ffffff20;box-shadow:0 3px 14px #0008}
+.shorts-action.liked .bubble{background:#35151b!important;color:#ff354f;border-color:#ff354f55}
+.shorts-action.liked svg{fill:#ff354f;stroke:#ff354f}
+.shorts-control{left:12px;right:12px;bottom:10px;padding:12px 12px 9px;border-radius:12px;background:linear-gradient(transparent,#000d 25%,#000e)}
+.shorts-control-row{display:flex;align-items:center;gap:10px;min-width:0}
+.shorts-control select{margin-left:auto;max-width:125px;font-size:12px;padding:6px 7px;background:#111d}
+.shorts-progress{width:100%;height:4px;accent-color:#f37321;cursor:pointer}
+
 @media(max-width:1000px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){
   .navbar{padding:0 12px;gap:10px}.logo{font-size:20px}
@@ -226,9 +262,7 @@ footer{color:#777;font-size:12px;padding:30px 0}
     <div class="video-grid" id="videoGrid"><p class="empty">Loading videos...</p></div>
     <footer>HMSTube · A place for videos, creators, and communities.</footer>
   </main>
-</div>
-
-<!-- Authentication -->
+</div><!-- Authentication -->
 <div class="modal-bg" id="authModal" onclick="if(event.target===this)closeAuth()">
   <div class="modal">
     <button class="close" onclick="closeAuth()">×</button>
@@ -311,11 +345,12 @@ footer{color:#777;font-size:12px;padding:30px 0}
     <button class="close" onclick="closePlayer()">×</button>
     <h2 class="player-title" id="playerTitle">Video</h2>
     <video id="videoPlayer" controls playsinline></video>
+    <div class="quality-row"><label for="videoQuality">Quality</label><select id="videoQuality"><option value="auto">Auto</option></select><span id="videoResolution"></span></div>
     <p class="player-description" id="playerDescription"></p>
     <p class="upload-hint" id="playerMessage"></p>
     <section class="engagement">
       <div class="engagement-row">
-        <button class="like-button" id="likeButton" onclick="toggleVideoLike()">♡ Like</button>
+        <button class="like-button" id="likeButton" onclick="toggleVideoLike()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.2-8.8 10.2S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg><span>Like</span></button>
         <span class="like-count" id="likeCount">Loading likes...</span>
       </div>
       <h3 class="comments-title">Comments</h3>
@@ -333,7 +368,16 @@ footer{color:#777;font-size:12px;padding:30px 0}
   <div class="shorts-shell">
     <div class="shorts-stage" id="shortsStage">
       <button class="shorts-close" onclick="closeShorts()">×</button>
-      <video id="shortsPlayer" controls playsinline></video>
+      <video id="shortsPlayer" playsinline></video>
+      <div class="shorts-control" id="shortsControl">
+        <input class="shorts-progress" id="shortsProgress" type="range" min="0" max="1000" value="0" aria-label="Video progress">
+        <div class="shorts-control-row">
+          <button type="button" onclick="toggleShortPlayback()" aria-label="Play or pause" id="shortsPlayButton"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></svg></button>
+          <span class="shorts-time" id="shortsTime">0:00 / 0:00</span>
+          <select id="shortsQuality" aria-label="Video quality"><option value="auto">Auto</option></select>
+          <button type="button" onclick="toggleShortFullscreen()" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
+        </div>
+      </div>
       <div class="shorts-details">
         <h2 id="shortsTitle"></h2>
         <p id="shortsDescription"></p>
@@ -351,13 +395,13 @@ footer{color:#777;font-size:12px;padding:30px 0}
     </div>
     <div class="shorts-actions">
       <button class="shorts-action" id="shortsLikeButton" onclick="toggleShortsLike()">
-        <span class="bubble">♡</span><span id="shortsLikeCount">Like</span>
+        <span class="bubble"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.2-8.8 10.2S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg></span><span id="shortsLikeCount">Like</span>
       </button>
       <button class="shorts-action" onclick="toggleShortsComments()">
-        <span class="bubble">▤</span><span>Comments</span>
+        <span class="bubble"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z"/></svg></span><span>Comments</span>
       </button>
       <button class="shorts-action" onclick="shareShort()">
-        <span class="bubble">↗</span><span>Share</span>
+        <span class="bubble"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span><span>Share</span>
       </button>
     </div>
   </div>
@@ -471,9 +515,7 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
   updateUserInterface(currentUser);
   if(currentUser)setTimeout(loadMyChannel,0);
   else myChannel=null;
-});
-
-async function loadSession(){
+});async function loadSession(){
   const {data,error}=await supabaseClient.auth.getSession();
   if(!error){
     currentUser=data.session?.user||null;
@@ -801,6 +843,9 @@ async function openVideo(videoId){
     const player=document.getElementById("videoPlayer");
     player.style.aspectRatio=getRatioStyle(video)||"16 / 9";
     player.src=url;
+    player.onloadedmetadata=()=>setQualityOptions(player,"videoQuality","videoResolution");
+    document.getElementById("videoQuality").innerHTML='<option value="auto">Auto</option>';
+    document.getElementById("videoResolution").textContent="";
     document.getElementById("playerMessage").textContent="Private playback link expires after one hour.";
     document.getElementById("playerModal").classList.add("show");
     activePlayerVideoId=video.id;
@@ -810,6 +855,7 @@ async function openVideo(videoId){
 }
 function closePlayer(){
   const player=document.getElementById("videoPlayer");
+  player.onloadedmetadata=null;
   player.pause();
   player.removeAttribute("src");
   player.load();
@@ -823,7 +869,7 @@ async function loadVideoEngagement(videoId){
   const button=document.getElementById("likeButton");
   button.disabled=true;
   button.classList.remove("liked");
-  button.textContent="♡ Like";
+  button.querySelector("span").textContent="Like";
   document.getElementById("likeCount").textContent="Loading likes...";
   document.getElementById("commentsList").innerHTML='<p class="comment-empty">Loading comments...</p>';
   try{
@@ -841,7 +887,7 @@ async function loadVideoEngagement(videoId){
       activeVideoLiked=!!data;
     }
     button.classList.toggle("liked",activeVideoLiked);
-    button.textContent=activeVideoLiked?"♥ Liked":"♡ Like";
+    button.querySelector("span").textContent=activeVideoLiked?"Liked":"Like";
   }catch(error){console.error("Likes:",error)}
   button.disabled=false;
   await loadVideoComments(videoId,"commentsList");
@@ -917,6 +963,50 @@ async function submitComment(inputId,videoId,listId){
   finally{button.disabled=false}
 }
 
+// Quality menu: this upload system stores one original file, not transcoded copies.
+// The menu therefore reports the real source resolution instead of inventing quality levels.
+function setQualityOptions(player,selectId,resolutionId){
+  const select=document.getElementById(selectId);
+  if(!select)return;
+  const width=player.videoWidth||0,height=player.videoHeight||0;
+  const label=width&&height?`${height}p (${width}×${height})` : "Original quality";
+  select.innerHTML='<option value="auto">Auto</option><option value="original">'+escapeHTML(label)+'</option>';
+  if(resolutionId){document.getElementById(resolutionId).textContent=width&&height?`Source: ${width}×${height}`:"";}
+  select.value="auto";
+}
+function formatClock(seconds){
+  if(!Number.isFinite(seconds))return "0:00";
+  const m=Math.floor(seconds/60),s=Math.floor(seconds%60);
+  return `${m}:${String(s).padStart(2,"0")}`;
+}
+function updateShortsTime(){
+  const player=document.getElementById("shortsPlayer");
+  const duration=player.duration||0,current=player.currentTime||0;
+  const progress=document.getElementById("shortsProgress");
+  if(progress)progress.value=duration?Math.round(current/duration*1000):0;
+  const time=document.getElementById("shortsTime");
+  if(time)time.textContent=`${formatClock(current)} / ${formatClock(duration)}`;
+  const play=document.getElementById("shortsPlayButton");
+  if(play)play.innerHTML=player.paused?'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
+}
+function toggleShortPlayback(){
+  const player=document.getElementById("shortsPlayer");
+  if(player.paused)player.play().catch(()=>{});else player.pause();
+  updateShortsTime();
+}
+function toggleShortFullscreen(){
+  const stage=document.getElementById("shortsStage");
+  if(document.fullscreenElement)document.exitFullscreen?.();
+  else stage.requestFullscreen?.();
+}
+document.getElementById("shortsProgress").addEventListener("input",event=>{
+  const player=document.getElementById("shortsPlayer");
+  if(player.duration)player.currentTime=(Number(event.target.value)/1000)*player.duration;
+  updateShortsTime();
+});
+const shortsClockPlayer=document.getElementById("shortsPlayer");
+["timeupdate","loadedmetadata","play","pause","ended"].forEach(name=>shortsClockPlayer.addEventListener(name,updateShortsTime));
+
 // Shorts viewer
 async function openShort(video){
   try{
@@ -926,6 +1016,9 @@ async function openShort(video){
     const player=document.getElementById("shortsPlayer");
     player.src=url;
     player.style.aspectRatio=getRatioStyle(video)||"9 / 16";
+    player.onloadedmetadata=()=>setQualityOptions(player,"shortsQuality");
+    document.getElementById("shortsQuality").innerHTML='<option value="auto">Auto</option>';
+    updateShortsTime();
     document.getElementById("shortsTitle").textContent=video.title;
     document.getElementById("shortsDescription").textContent=video.description||"";
     document.getElementById("shortsOverlay").classList.add("show");
@@ -936,6 +1029,7 @@ async function openShort(video){
 }
 function closeShorts(){
   const player=document.getElementById("shortsPlayer");
+  player.onloadedmetadata=null;
   player.pause();
   player.removeAttribute("src");
   player.load();
@@ -956,7 +1050,9 @@ async function loadShortEngagement(videoId){
   }
   const button=document.getElementById("shortsLikeButton");
   button.classList.toggle("liked",activeShortLiked);
-  button.querySelector(".bubble").textContent=activeShortLiked?"♥":"♡";
+  button.querySelector(".bubble").innerHTML=activeShortLiked
+    ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.2-8.8 10.2S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>'
+    :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.2-8.8 10.2S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg>';
   await loadVideoComments(videoId,"shortsCommentsList");
 }
 async function toggleShortsLike(){
